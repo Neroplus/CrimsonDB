@@ -127,8 +127,8 @@ Distributed under the **MIT** License. See [LICENSE](LICENSE) for details.
 
 ## Author's Notes
 
-This program was built with the goal of making database management simpler, originally conceived as a personal project. It was also created so anyone can run and manage a database **without installing SQLite servers or other heavy software**—just open it and run it, since the database engine (`bsqlite`) is already built in. We took the time to adopt and adapt to the new **`bsqlite`** technology by giving it a clean, friendly graphical interface that meets high standards of quality and speed.
+This program was built with the goal of making database management simpler, originally conceived as a personal project. It was also created so anyone can run and manage a database **without installing SQLite servers or other heavy software**—just open it and run it, since the database engine (`bsqlite`) is already built in, aiming to embrace the new **`bsqlite`** technology by giving it a clean, friendly graphical interface that meets high standards of quality and speed.
 
 ---
 
-Created by **Nero** · **Blood DBMS v1.0**
+Created by [**Neroplus**](https://github.com/Neroplus) · **Blood DBMS v1.0**

@@ -127,8 +127,8 @@ Distribuido bajo la licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) par
 
 ## Notas del Autor
 
-Se realizó este programa con la intención de facilitar el manejo de las bases de datos, pensado originalmente como un proyecto personal. También fue creado con la finalidad de que puedas correr una base de datos **sin necesidad de instalar servidores de SQLite ni otros programas pesados**: simplemente lo abres y lo ejecutas, ya que el motor viene integrado. Nos tomamos el tiempo de adaptarnos a las nuevas tecnologías de **`bsqlite`** dándole una interfaz gráfica amigable que cubre las necesidades esenciales y cumple con estándares de calidad y velocidad.
+Se realizó este programa con la intención de facilitar el manejo de las bases de datos, pensado originalmente como un proyecto personal. También fue creado con la finalidad de que puedas correr una base de datos **sin necesidad de instalar servidores de SQLite ni otros programas pesados**: simplemente lo abres y lo ejecutas, ya que el motor viene integrado, con la intención de adaptarnos a las nuevas tecnologías de **`bsqlite`** dándole una interfaz gráfica amigable que cubre las necesidades esenciales y cumple con estándares de calidad y velocidad.
 
 ---
 
-Creado por **Nero** · **Blood DBMS v1.0**
+Creado por [**Neroplus**](https://github.com/Neroplus) · **Blood DBMS v1.0**
