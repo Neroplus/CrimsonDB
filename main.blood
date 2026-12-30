@@ -1178,7 +1178,7 @@ layer StudioApp: http.App needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } {
 
 pub fn main() needs { std.sys.Fs, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Stdio } fails { std.sys.IoError, http.RouteConflict } {
     std.sys.Stdio.write_out("====================================================\n")?
-    std.sys.Stdio.write_out("  Blood DB Studio Pro (Backend + SQLite en Blood)\n")?
+    std.sys.Stdio.write_out("  CrimsonDB (Backend + bsqlite en Blood)\n")?
     std.sys.Stdio.write_out("  Abre en tu navegador: http://127.0.0.1:8090\n")?
     std.sys.Stdio.write_out("  (Presiona Ctrl+C para detener)\n")?
     std.sys.Stdio.write_out("====================================================\n")?

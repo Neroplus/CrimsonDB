@@ -1,17 +1,17 @@
 !include "MUI2.nsh"
 
-Name "Blood DBMS"
-OutFile "..\releases\Blood_DBMS_Setup_1.0.0.exe"
-InstallDir "$LOCALAPPDATA\Programs\Blood DBMS"
-InstallDirRegKey HKCU "Software\Blood DBMS" "Install_Dir"
+Name "CrimsonDB"
+OutFile "..\releases\CrimsonDB_Setup_1.0.0.exe"
+InstallDir "$LOCALAPPDATA\Programs\CrimsonDB"
+InstallDirRegKey HKCU "Software\CrimsonDB" "Install_Dir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
-!define MUI_ICON "..\assets\blood_db_studio.ico"
-!define MUI_UNICON "..\assets\blood_db_studio.ico"
+!define MUI_ICON "..\assets\crimsondb.ico"
+!define MUI_UNICON "..\assets\crimsondb.ico"
 !define MUI_ABORTWARNING
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Blood DBMS.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Abrir Blood DBMS ahora"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\CrimsonDB.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Abrir CrimsonDB ahora"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -24,49 +24,49 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_LANGUAGE "Spanish"
 !insertmacro MUI_LANGUAGE "English"
 
-Section "Blood DBMS" SecMain
+Section "CrimsonDB" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
 
-  File "..\releases\Blood_DBMS_Portable\Blood DBMS.exe"
-  File "..\releases\Blood_DBMS_Portable\blood_db_studio.exe"
+  File "..\releases\CrimsonDB_Portable\CrimsonDB.exe"
+  File "..\releases\CrimsonDB_Portable\crimsondb_server.exe"
   File "..\frontend\index.html"
   File "..\frontend\styles.css"
   File "..\frontend\app.js"
-  File "..\assets\blood_db_studio.ico"
+  File "..\assets\crimsondb.ico"
 
   CreateDirectory "$INSTDIR\bases_de_datos"
 
-  WriteRegStr HKCU "Software\Blood DBMS" "Install_Dir" "$INSTDIR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Blood DBMS" "DisplayName" "Blood DBMS"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Blood DBMS" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Blood DBMS" "DisplayIcon" "$INSTDIR\Blood DBMS.exe"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Blood DBMS" "Publisher" "Nero"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Blood DBMS" "DisplayVersion" "1.0.0"
+  WriteRegStr HKCU "Software\CrimsonDB" "Install_Dir" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrimsonDB" "DisplayName" "CrimsonDB"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrimsonDB" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrimsonDB" "DisplayIcon" "$INSTDIR\CrimsonDB.exe"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrimsonDB" "Publisher" "Neroplus"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrimsonDB" "DisplayVersion" "1.0.0"
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-  CreateDirectory "$SMPROGRAMS\Blood DBMS"
-  CreateShortcut "$SMPROGRAMS\Blood DBMS\Blood DBMS.lnk" "$INSTDIR\Blood DBMS.exe" "" "$INSTDIR\blood_db_studio.ico" 0
-  CreateShortcut "$SMPROGRAMS\Blood DBMS\Desinstalar Blood DBMS.lnk" "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$DESKTOP\Blood DBMS.lnk" "$INSTDIR\Blood DBMS.exe" "" "$INSTDIR\blood_db_studio.ico" 0
+  CreateDirectory "$SMPROGRAMS\CrimsonDB"
+  CreateShortcut "$SMPROGRAMS\CrimsonDB\CrimsonDB.lnk" "$INSTDIR\CrimsonDB.exe" "" "$INSTDIR\crimsondb.ico" 0
+  CreateShortcut "$SMPROGRAMS\CrimsonDB\Desinstalar CrimsonDB.lnk" "$INSTDIR\Uninstall.exe"
+  CreateShortcut "$DESKTOP\CrimsonDB.lnk" "$INSTDIR\CrimsonDB.exe" "" "$INSTDIR\crimsondb.ico" 0
 SectionEnd
 
 Section "Uninstall"
-  Delete "$DESKTOP\Blood DBMS.lnk"
-  Delete "$SMPROGRAMS\Blood DBMS\Blood DBMS.lnk"
-  Delete "$SMPROGRAMS\Blood DBMS\Desinstalar Blood DBMS.lnk"
-  RMDir "$SMPROGRAMS\Blood DBMS"
+  Delete "$DESKTOP\CrimsonDB.lnk"
+  Delete "$SMPROGRAMS\CrimsonDB\CrimsonDB.lnk"
+  Delete "$SMPROGRAMS\CrimsonDB\Desinstalar CrimsonDB.lnk"
+  RMDir "$SMPROGRAMS\CrimsonDB"
 
-  Delete "$INSTDIR\Blood DBMS.exe"
-  Delete "$INSTDIR\blood_db_studio.exe"
+  Delete "$INSTDIR\CrimsonDB.exe"
+  Delete "$INSTDIR\crimsondb_server.exe"
   Delete "$INSTDIR\index.html"
   Delete "$INSTDIR\styles.css"
   Delete "$INSTDIR\app.js"
-  Delete "$INSTDIR\blood_db_studio.ico"
+  Delete "$INSTDIR\crimsondb.ico"
   Delete "$INSTDIR\Uninstall.exe"
 
-  DeleteRegKey HKCU "Software\Blood DBMS"
-  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Blood DBMS"
+  DeleteRegKey HKCU "Software\CrimsonDB"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrimsonDB"
   RMDir "$INSTDIR"
 SectionEnd

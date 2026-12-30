@@ -3235,7 +3235,7 @@ const dbInput = document.getElementById("db-path");
       ctx.fillStyle = esClaro ? "#0f172a" : "#f8fafc";
       ctx.font = "700 11.5px Segoe UI, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(`Blood DBMS · MER: ${etiqueta} (${tablasMer.length} tablas · ${relaciones.length} relaciones)`, 22, fy + 24);
+      ctx.fillText(`CrimsonDB · MER: ${etiqueta} (${tablasMer.length} tablas · ${relaciones.length} relaciones)`, 22, fy + 24);
 
       let lx = 22;
       const ly = fy + 48;
@@ -4990,7 +4990,7 @@ ${hojasXml}
         credits_title: "Créditos",
         credits_desc: "Gestor visual de bases de datos SQLite construido con el lenguaje Blood (bsqlite), diseñado para ser rápido, modular y fácil de usar.",
         credits_stack: "Motor: Blood 0.0.26 + bsqlite · Interfaz: HTML/CSS/JS nativo",
-        credits_authors: "Creado por Neroplus · Blood DBMS v1.0",
+        credits_authors: "Creado por Neroplus · CrimsonDB v1.0",
         close: "Cerrar",
         tip_import_db: "Elegir un archivo .db desde el Explorador de Windows",
         tip_import_sql: "Ejecutar un respaldo .sql en esta base de datos",
@@ -5075,7 +5075,7 @@ ${hojasXml}
         credits_title: "Credits",
         credits_desc: "Visual SQLite database manager built with the Blood programming language (bsqlite), designed to be fast, modular, and intuitive.",
         credits_stack: "Engine: Blood 0.0.26 + bsqlite · Frontend: Native HTML/CSS/JS",
-        credits_authors: "Created by Neroplus · Blood DBMS v1.0",
+        credits_authors: "Created by Neroplus · CrimsonDB v1.0",
         close: "Close",
         tip_import_db: "Pick a .db file from Windows File Explorer",
         tip_import_sql: "Run a .sql backup script on this database",
@@ -5186,9 +5186,9 @@ ${hojasXml}
               ${esc(t("credits_title"))}
             </div>
             <div style="display:flex;gap:12px;align-items:center;background:var(--panel-dark);border:1px solid var(--border);border-radius:10px;padding:12px;">
-              ${iconSrc ? `<img src="${iconSrc}" alt="Blood DBMS" style="width:44px;height:44px;border-radius:10px;flex-shrink:0;">` : ""}
+              ${iconSrc ? `<img src="${iconSrc}" alt="CrimsonDB" style="width:44px;height:44px;border-radius:10px;flex-shrink:0;">` : ""}
               <div style="min-width:0;">
-                <div style="font-weight:700;font-size:1rem;color:var(--text);">Blood DBMS <span style="font-size:0.75rem;font-weight:600;color:var(--accent);margin-left:4px;">v1.0</span></div>
+                <div style="font-weight:700;font-size:1rem;color:var(--text);">CrimsonDB <span style="font-size:0.75rem;font-weight:600;color:var(--accent);margin-left:4px;">v1.0</span></div>
                 <div style="font-size:0.82rem;color:var(--muted);margin-top:3px;line-height:1.45;">${esc(t("credits_desc"))}</div>
                 <div style="font-size:0.76rem;color:var(--muted);margin-top:6px;font-family:Consolas,monospace;">${esc(t("credits_stack"))}</div>
                 <div style="font-size:0.78rem;color:var(--text);margin-top:4px;font-weight:600;">${esc(t("credits_authors"))}</div>

@@ -73,7 +73,7 @@ static BOOL CALLBACK enum_blood_win_cb(HWND hwnd, LPARAM lParam) {
     int len = GetWindowTextW(hwnd, title, 255);
     if (len <= 0) return TRUE;
     title[len] = L'\0';
-    if (wcsstr(title, L"Blood DBMS") != NULL || wcsstr(title, L"127.0.0.1") != NULL) {
+    if (wcsstr(title, L"CrimsonDB") != NULL || wcsstr(title, L"127.0.0.1") != NULL) {
         *(int*)lParam = 1;
         return FALSE;
     }
@@ -108,10 +108,10 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, PWSTR lpCmdLine, int nCmdS
     } else {
         wchar_t docs[MAX_PATH];
         if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_PERSONAL, NULL, 0, docs))) {
-            swprintf(runDir, MAX_PATH, L"%ls\\Blood DB Studio", docs);
+            swprintf(runDir, MAX_PATH, L"%ls\\CrimsonDB", docs);
         } else {
             GetTempPathW(MAX_PATH, runDir);
-            wcscat(runDir, L"BloodDBMS");
+            wcscat(runDir, L"CrimsonDB");
         }
         CreateDirectoryW(runDir, NULL);
         sync_asset(appDir, runDir, L"index.html");
@@ -138,9 +138,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, PWSTR lpCmdLine, int nCmdS
 
     if (!is_port_open(PORT)) {
         wchar_t srvExe[MAX_PATH];
-        swprintf(srvExe, MAX_PATH, L"%ls\\blood_db_studio.exe", appDir);
+        swprintf(srvExe, MAX_PATH, L"%ls\\crimsondb_server.exe", appDir);
         if (!file_exists(srvExe)) {
-            MessageBoxW(NULL, L"No se encontró blood_db_studio.exe junto al lanzador.", L"Blood DBMS", MB_OK | MB_ICONERROR);
+            MessageBoxW(NULL, L"No se encontró crimsondb_server.exe junto al lanzador.", L"CrimsonDB", MB_OK | MB_ICONERROR);
             WSACleanup();
             return 1;
         }
@@ -151,7 +151,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, PWSTR lpCmdLine, int nCmdS
         si.wShowWindow = SW_HIDE;
 
         if (!CreateProcessW(srvExe, NULL, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, runDir, &si, &srvPi)) {
-            MessageBoxW(NULL, L"No se pudo iniciar el servidor local Blood DBMS.", L"Blood DBMS", MB_OK | MB_ICONERROR);
+            MessageBoxW(NULL, L"No se pudo iniciar el servidor local CrimsonDB.", L"CrimsonDB", MB_OK | MB_ICONERROR);
             WSACleanup();
             return 1;
         }
@@ -165,7 +165,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, PWSTR lpCmdLine, int nCmdS
             if (WaitForSingleObject(srvPi.hProcess, 40) == WAIT_OBJECT_0) break;
         }
         if (!ready) {
-            MessageBoxW(NULL, L"El servidor local Blood DBMS no respondió en el puerto 8090.", L"Blood DBMS", MB_OK | MB_ICONERROR);
+            MessageBoxW(NULL, L"El servidor local CrimsonDB no respondió en el puerto 8090.", L"CrimsonDB", MB_OK | MB_ICONERROR);
             TerminateProcess(srvPi.hProcess, 0);
             CloseHandle(srvPi.hProcess);
             CloseHandle(srvPi.hThread);
@@ -183,7 +183,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, PWSTR lpCmdLine, int nCmdS
         wchar_t cmdLine[1024];
         swprintf(
             cmdLine, 1024,
-            L"\"%ls\" --app=http://127.0.0.1:%d --user-data-dir=\"%lsBloodDBMS_AppProfile\" --window-size=1320,860 --no-first-run --disable-extensions",
+            L"\"%ls\" --app=http://127.0.0.1:%d --user-data-dir=\"%lsCrimsonDB_AppProfile\" --window-size=1320,860 --no-first-run --disable-extensions",
             browserExe, PORT, tempDir
         );
 
@@ -212,7 +212,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, PWSTR lpCmdLine, int nCmdS
         }
     } else {
         ShellExecuteW(NULL, L"open", L"http://127.0.0.1:8090", NULL, NULL, SW_SHOWNORMAL);
-        MessageBoxW(NULL, L"Blood DBMS está abierto en tu navegador.\nPulsa Aceptar cuando termines para detener el servidor.", L"Blood DBMS", MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(NULL, L"CrimsonDB está abierto en tu navegador.\nPulsa Aceptar cuando termines para detener el servidor.", L"CrimsonDB", MB_OK | MB_ICONINFORMATION);
     }
 
     if (startedServer) {

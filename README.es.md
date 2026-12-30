@@ -1,11 +1,11 @@
-# Blood DBMS
+# CrimsonDB
 
 <p align="center">
-  <img src="assets/icon.png" alt="Ícono de Blood DBMS" width="96" />
+  <img src="assets/icon.png" alt="Ícono de CrimsonDB" width="96" />
 </p>
 
 <p align="center">
-  <strong>Gestor visual de bases de datos SQLite rápido, ligero y nativo, construido con el lenguaje Blood (<code>bsqlite</code>) y un lanzador Win32 en C (~230 KB).</strong><br />
+  <strong>Gestor visual de bases de datos SQLite / <code>bsqlite</code> rápido, ligero y nativo, construido con el lenguaje Blood y un lanzador Win32 en C (~230 KB).</strong><br />
   <sub><a href="README.md">Read documentation in English</a></sub>
 </p>
 
@@ -18,30 +18,30 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="Captura de pantalla de Blood DBMS mostrando el panel lateral con Super Tablas, la tabla de clientes, paginación y definición SQL en tema oscuro" width="100%" />
+  <img src="assets/screenshot.png" alt="Captura de pantalla de CrimsonDB mostrando el panel lateral con Super Tablas, la tabla de clientes, paginación y definición SQL en tema oscuro" width="100%" />
 </p>
 
 ---
 
 ## Descarga rápida (Windows x64)
 
-No necesitas instalar Blood ni dependencias externas para usar **Blood DBMS**. Descarga la última versión desde [**GitHub Releases**](https://github.com/Neroplus/Blood-DBMS/releases/latest):
+No necesitas instalar Blood, SQLite ni dependencias externas para usar **CrimsonDB**. Descarga la última versión desde [**GitHub Releases**](https://github.com/Neroplus/CrimsonDB/releases/latest):
 
 | Formato | Archivo | Peso | Recomendado para |
 | :--- | :--- | :---: | :--- |
-| **Instalador de Windows** | `Blood_DBMS_Setup_1.0.0.exe` | ~2.5 MB | Uso diario: crea accesos directos en el Escritorio y Menú Inicio, y abre en < 1 segundo. |
-| **Versión Portable** | `Blood_DBMS_Portable_1.0.0.zip` | ~3.2 MB | Llevar en USB o ejecutar sin instalar nada (descomprime y abre `Blood DBMS.exe`). |
+| **Instalador de Windows** | `CrimsonDB_Setup_1.0.0.exe` | ~2.5 MB | Uso diario: crea accesos directos en el Escritorio y Menú Inicio, y abre en < 1 segundo. |
+| **Versión Portable** | `CrimsonDB_Portable_1.0.0.zip` | ~3.2 MB | Llevar en USB o ejecutar sin instalar nada (descomprime y abre `CrimsonDB.exe`). |
 
 > **Nota:** El lanzador nativo abre la interfaz en modo ventana de aplicación usando **Microsoft Edge** (preinstalado en Windows 10/11) o **Google Chrome**. Si ninguno está instalado, la abre automáticamente en tu navegador predeterminado junto a un aviso para detener el servidor cuando termines.
 >
-> **¿Dónde se guardan tus bases de datos?** Por defecto en la carpeta `bases_de_datos/` junto a la aplicación (se crea automáticamente al iniciar; si la carpeta de instalación es de solo lectura, se usa `Documentos\Blood DB Studio\bases_de_datos`). También puedes abrir cualquier `.db` por ruta completa o importarlo con **Importar DB**.
+> **¿Dónde se guardan tus bases de datos?** Por defecto en la carpeta `bases_de_datos/` junto a la aplicación (se crea automáticamente al iniciar; si la carpeta de instalación es de solo lectura, se usa `Documentos\CrimsonDB\bases_de_datos`). También puedes abrir cualquier `.db` por ruta completa o importarlo con **Importar DB**.
 
 ---
 
 ## Características principales
 
 - **Super Tablas (grupos)**: organiza tablas relacionadas por módulo con vista de resumen estadístico (filas, proporción, columnas, llaves, triggers e índices) y aislamiento en el Diagrama ER y exportación.
-- **Examinar datos**: paginación real en servidor (`LIMIT` / `OFFSET`) para tablas de decenas de miles de filas, búsqueda exacta o parcial, ordenamiento por columna, edición en línea con doble clic, casilla explícita `NULL`, duplicación inteligente (respeta `UNIQUE`) y copia de filas como `INSERT` SQL o `JSON`.
+- **Examinar datos**: paginación real en servidor (`LIMIT` / `OFFSET`) para tablas de cualquier tamaño, búsqueda exacta o parcial, ordenamiento por columna, edición en línea con doble clic, casilla explícita `NULL`, duplicación inteligente (respeta `UNIQUE`) y copia de filas como `INSERT` SQL o `JSON`.
 - **Rellenar y eliminar**:
   - **Combobox buscable en vivo para Llaves Foráneas** (consulta hasta 25 coincidencias en el servidor mientras escribes; escala a tablas padre de cualquier tamaño sin límite de filas).
   - Soporte binario **`BLOB`** (subida, previsualización de imágenes/PDF y descarga).
@@ -73,8 +73,8 @@ No necesitas instalar Blood ni dependencias externas para usar **Blood DBMS**. D
 
 - **Consultas parametrizadas (`sql.Val`)**: todas las operaciones CRUD usan parámetros vinculados para evitar inyección SQL.
 - **Blindaje anti-CSRF local**: las rutas `/api/*` validan `Host`, `Origin` y `Sec-Fetch-Site` para aceptar únicamente peticiones locales desde `127.0.0.1:8090` / `localhost:8090`.
-- **Metadatos portables dentro del `.db`**: las Super Tablas, posiciones del Diagrama ER y estilos de cardinalidad se guardan en una tabla auxiliar `_blood_studio_meta` dentro del propio archivo `.db` (oculta en la interfaz de Blood DBMS; prevalece sobre el respaldo legado `.studio.json`, así que solo necesitas copiar el `.db` para llevarte todo a otra PC).
-- **Gestión limpia del proceso**: el lanzador nativo Win32 (`native/launcher.c`) ejecuta `blood_db_studio.exe` sin ventana de consola dentro de un *Win32 Job Object*, cerrando el servidor automáticamente cuando cierras la ventana de la app.
+- **Metadatos portables dentro del `.db`**: las Super Tablas, posiciones del Diagrama ER y estilos de cardinalidad se guardan en una tabla auxiliar `_blood_studio_meta` dentro del propio archivo `.db` (oculta en la interfaz de CrimsonDB; prevalece sobre el respaldo legado `.studio.json`, así que solo necesitas copiar el `.db` para llevarte todo a otra PC).
+- **Gestión limpia del proceso**: el lanzador nativo Win32 (`native/launcher.c`) ejecuta `crimsondb_server.exe` sin ventana de consola dentro de un *Win32 Job Object*, cerrando el servidor automáticamente cuando cierras la ventana de la app.
 
 ---
 
@@ -91,8 +91,8 @@ No necesitas instalar Blood ni dependencias externas para usar **Blood DBMS**. D
 │   ├── styles.css          # Estilos (Tema Oscuro / Claro)
 │   └── app.js              # Lógica del cliente, Diagrama ER e i18n (ES/EN)
 ├── assets/
-│   ├── icon.png            # Ícono oficial de Blood DBMS
-│   ├── blood_db_studio.ico # Ícono multi-resolución para Windows
+│   ├── icon.png            # Ícono oficial de CrimsonDB
+│   ├── crimsondb.ico       # Ícono multi-resolución para Windows
 │   └── screenshot.png      # Captura de la interfaz
 ├── native/
 │   ├── launcher.c          # Lanzador nativo Win32 en C (~230 KB)
@@ -131,4 +131,4 @@ Se realizó este programa con la intención de facilitar el manejo de las bases 
 
 ---
 
-Creado por [**Neroplus**](https://github.com/Neroplus) · **Blood DBMS v1.0**
+Creado por [**Neroplus**](https://github.com/Neroplus) · **CrimsonDB v1.0**
