@@ -1,0 +1,1268 @@
+namespace blood_db_studio
+
+@derive(std.Json)
+struct DbReq {
+    db_path: str,
+}
+
+@derive(std.Json)
+struct QueryReq {
+    db_path: str,
+    query: str,
+    mode: str,
+}
+
+@derive(std.Json)
+struct FilasReq {
+    db_path: str,
+    tabla: str,
+    pagina: i64,
+    por_pagina: i64,
+    buscar_col: str,
+    buscar_val: str,
+    buscar_exacto: bool,
+    orden_col: str,
+    orden_dir: str,
+    skip_count: bool = false,
+}
+
+@derive(std.Json)
+struct FilasResp {
+    ok: bool,
+    columnas: Vec<str>,
+    filas: Vec<Vec<str>>,
+    total: i64,
+    pagina: i64,
+    por_pagina: i64,
+}
+
+@derive(std.Json)
+struct CampoVal {
+    columna: str,
+    tipo: str,
+    valor: str,
+    es_null: bool = false,
+    vacio_es_texto: bool = false,
+}
+
+@derive(std.Json)
+struct DbInfoResp {
+    ok: bool,
+    db_path: str,
+    tamano_bytes: i64,
+    tablas: i64,
+    vistas: i64,
+    triggers: i64,
+    indices: i64,
+    journal_mode: str,
+    integridad: str,
+    sqlite_version: str,
+}
+
+@derive(std.Json)
+struct InsertarFilaReq {
+    db_path: str,
+    tabla: str,
+    campos: Vec<CampoVal>,
+}
+
+@derive(std.Json)
+struct ActualizarFilaReq {
+    db_path: str,
+    tabla: str,
+    rowid: i64,
+    pk_col: str,
+    campos: Vec<CampoVal>,
+}
+
+@derive(std.Json)
+struct BorrarFilasReq {
+    db_path: str,
+    tabla: str,
+    rowids: Vec<i64>,
+}
+
+@derive(std.Json)
+struct StudioGuardarReq {
+    db_path: str,
+    estado_json: str,
+}
+
+@derive(std.Json)
+struct StudioCargarResp {
+    ok: bool,
+    existe: bool,
+    estado_json: str,
+}
+
+@derive(std.Json)
+struct BlobReq {
+    db_path: str,
+    tabla: str,
+    columna: str,
+    rowid: i64,
+}
+
+@derive(std.Json)
+struct ExportSuperDbReq {
+    script: str,
+}
+
+@derive(std.Json)
+struct ImportResp {
+    ok: bool,
+    db_path: str,
+}
+
+@derive(std.Json)
+struct DbsListResp {
+    ok: bool,
+    carpeta: str,
+    dbs: Vec<str>,
+}
+
+@derive(std.Json)
+struct TablaItem {
+    nombre: str,
+    definicion: str,
+}
+
+@derive(std.Json)
+struct TablasResp {
+    ok: bool,
+    db_path: str,
+    tablas: Vec<TablaItem>,
+}
+
+@derive(std.Json)
+struct QueryResp {
+    ok: bool,
+    columnas: Vec<str>,
+    filas: Vec<Vec<str>>,
+    cambios: i64,
+    mensaje: str,
+}
+
+@derive(std.Json)
+struct OkMsg {
+    ok: bool,
+    mensaje: str,
+}
+
+// ============================================================
+// UTILIDADES DE SEGURIDAD, ERRORES Y CONVERSIÓN
+// ============================================================
+
+fn describir_error_sql(e: sql.Error) -> str {
+    match e {
+        .UniqueViolation => "Valor duplicado: viola una restricción UNIQUE o PRIMARY KEY.",
+        .ForeignKeyViolation => "Error de llave foránea: el registro referenciado no existe o tiene datos dependientes.",
+        .Constraint => "Restricción incumplida (NOT NULL, CHECK o regla de un TRIGGER).",
+        .Syntax { at } => "Error de sintaxis SQL cerca de la posición $at.",
+        .Busy => "La base de datos está ocupada en este momento. Intenta de nuevo.",
+        .Timeout => "Tiempo de espera agotado al acceder a la base de datos.",
+        .Connection => "No se pudo abrir la conexión con el archivo de base de datos.",
+        .NotFound => "Tabla, columna o registro no encontrado.",
+        .Decode => "No se pudo convertir el tipo de dato devuelto por SQL.",
+        .Transaction => "Error dentro de la transacción SQL.",
+        .MigrationMismatch { version } => "Conflicto de versión de migración ($version).",
+        .Usage => "Uso inválido de la consulta o parámetros SQL.",
+        .Internal => "Error interno del motor bsqlite.",
+    }
+}
+
+fn termina_con(s: str, sufijo: str) -> bool {
+    let sb = std.bytes.of_str(s)
+    let fb = std.bytes.of_str(sufijo)
+    if sb.len() < fb.len() {
+        return false
+    }
+    let off = sb.len() - fb.len()
+    let i: u64 = 0
+    while i < fb.len() {
+        let a = sb[off + i]
+        let b = fb[i]
+        let al = if a >= 65u8 && a <= 90u8 { a + 32u8 } else { a }
+        let bl = if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }
+        if al != bl {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+fn es_ruta_db_valida(path: str) -> bool {
+    if path == "" {
+        return false
+    }
+    termina_con(path, ".db") || termina_con(path, ".sqlite") || termina_con(path, ".sqlite3")
+}
+
+fn escapar_ident(raw: str) -> str {
+    let bytes = std.bytes.of_str(raw)
+    let out: Vec<u8> = []
+    for b in bytes {
+        if b != 34u8 && b != 0u8 && b != 10u8 && b != 13u8 {
+            out.push(b)
+        }
+    }
+    try {
+        std.text.from_utf8(out)?
+    } catch {
+        _ => ""
+    }
+}
+
+fn limpiar_nombre_db(raw: str) -> str {
+    let bytes = std.bytes.of_str(raw)
+    let out: Vec<u8> = []
+    for b in bytes {
+        let es_letra = (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8)
+        let es_num = b >= 48u8 && b <= 57u8
+        let es_extra = b == 46u8 || b == 95u8 || b == 45u8
+        if es_letra || es_num || es_extra {
+            out.push(b)
+        }
+    }
+    if out.len() == 0 {
+        return "importada.db"
+    }
+    try {
+        let s = std.text.from_utf8(out)?
+        if s == "." || s == ".." {
+            return "importada.db"
+        }
+        if es_ruta_db_valida(s) {
+            s
+        } else {
+            "$s.db"
+        }
+    } catch {
+        _ => "importada.db"
+    }
+}
+
+fn texto_a_sql_val(valor: str, tipo: str) -> sql.Val {
+    if valor == "" {
+        return sql.null()
+    }
+    if tipo == "BLOB" {
+        let buf: Vec<u8> = []
+        try {
+            let _ = buf.push_hex_decoded(valor)?
+            return sql.bytes(buf.view_of())
+        } catch {
+            _ => {}
+        }
+    }
+    if tipo == "INTEGER" || tipo == "INT" {
+        try {
+            let n = std.num.parse_i64(valor)?
+            return sql.int(n)
+        } catch {
+            _ => {}
+        }
+    }
+    if tipo == "REAL" || tipo == "FLOAT" || tipo == "NUMERIC" {
+        try {
+            let f = std.num.parse_f64(valor)?
+            return sql.real(f)
+        } catch {
+            _ => {}
+        }
+    }
+    sql.text(valor)
+}
+
+fn val_a_texto(v: sql.Val) -> str {
+    match v {
+        .Null => "NULL",
+        .Bool(b) => if b { "true" } else { "false" },
+        .Int(n) => "$n",
+        .Real(f) => "$f",
+        .Text(s) => s.clone(),
+        .Bytes(bs) => "<BLOB ${bs.len()} bytes>",
+        .Ext { .. } => "<EXT>",
+    }
+}
+
+fn convertir_filas(rows: sql.Rows) -> (Vec<str>, Vec<Vec<str>>) {
+    let filas: Vec<Vec<str>> = []
+    for rec in rows.items {
+        let celda_fila: Vec<str> = []
+        for v in rec.vals {
+            celda_fila.push(val_a_texto(v))
+        }
+        filas.push(move celda_fila)
+    }
+    (rows.columns.clone(), move filas)
+}
+
+fn activar_fk() needs { sql.Db } {
+    try {
+        sql.exec_script("PRAGMA foreign_keys = ON;")?
+    } catch {
+        _ => {}
+    }
+}
+
+fn borrar_si_existe(path: str) needs { std.sys.Fs } {
+    try {
+        std.sys.Fs.remove(path)?
+    } catch {
+        _ => {}
+    }
+}
+
+fn log_http(metodo: str, ruta: str, status: u16, inicio_ns: u64) needs { std.sys.Stdio } {
+    let dur_ms = (std.perf.now_ns() - inicio_ns) / 1_000_000u64
+    try {
+        std.sys.Stdio.write_out("[HTTP] $metodo $ruta -> $status (${dur_ms} ms)\n")?
+    } catch {
+        _ => {}
+    }
+}
+
+// ============================================================
+// LÓGICA SQL (TABLAS, PAGINACIÓN, CRUD PARAMETRIZADO)
+// ============================================================
+
+fn obtener_tablas_en_db() -> Vec<TablaItem> needs { sql.Db } fails { sql.Error } {
+    let out = sql.Db.run(
+        .Auto,
+        .Query,
+        "SELECT name, COALESCE(sql, '') FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != '_blood_studio_meta' ORDER BY name",
+        [],
+        0u64,
+    )?
+    let tablas: Vec<TablaItem> = []
+    match move out {
+        .Rows { rows } => {
+            for rec in rows.items {
+                if rec.vals.len() >= 2 {
+                    let nombre = val_a_texto(rec.vals[0])
+                    let definicion = val_a_texto(rec.vals[1])
+                    tablas.push(TablaItem { nombre, definicion })
+                }
+            }
+        }
+        .Exec { .. } => {}
+    }
+    move tablas
+}
+
+fn ejecutar_en_db(query: str, mode: str) -> QueryResp needs { sql.Db } fails { sql.Error } {
+    if mode == "script" {
+        sql.exec_script(query)?
+        return QueryResp {
+            ok: true,
+            columnas: [],
+            filas: [],
+            cambios: 0,
+            mensaje: "Script SQL ejecutado correctamente.",
+        }
+    }
+
+    if mode == "exec" {
+        let out = sql.Db.run(.Auto, .Exec, query, [], 0u64)?
+        match move out {
+            .Exec { changes } => {
+                return QueryResp {
+                    ok: true,
+                    columnas: [],
+                    filas: [],
+                    cambios: changes,
+                    mensaje: "Operación completada. Filas afectadas: $changes",
+                }
+            }
+            .Rows { rows } => {
+                let (cols, filas) = convertir_filas(rows)
+                let total = filas.len()
+                return QueryResp {
+                    ok: true,
+                    columnas: move cols,
+                    filas: move filas,
+                    cambios: 0,
+                    mensaje: "Consulta devuelta: $total fila(s).",
+                }
+            }
+        }
+    }
+
+    let out = sql.Db.run(.Auto, .Query, query, [], 0u64)?
+    match move out {
+        .Rows { rows } => {
+            let (cols, filas) = convertir_filas(rows)
+            let total = filas.len()
+            QueryResp {
+                ok: true,
+                columnas: move cols,
+                filas: move filas,
+                cambios: 0,
+                mensaje: "Consulta ejecutada: $total fila(s).",
+            }
+        }
+        .Exec { changes } => {
+            QueryResp {
+                ok: true,
+                columnas: [],
+                filas: [],
+                cambios: changes,
+                mensaje: "Operación completada. Filas afectadas: $changes",
+            }
+        }
+    }
+}
+
+fn consultar_filas_paginadas(req: FilasReq) -> FilasResp needs { sql.Db } fails { sql.Error } {
+    let tabla = escapar_ident(req.tabla)
+    let where_sql = ""
+    let params: Vec<sql.Val> = []
+
+    if req.buscar_val != "" {
+        if req.buscar_col != "" && req.buscar_col != "__ALL__" {
+            let col = escapar_ident(req.buscar_col)
+            if req.buscar_exacto {
+                where_sql = " WHERE CAST(\"$col\" AS TEXT) = ?"
+                params.push(sql.text(req.buscar_val))
+            } else {
+                where_sql = " WHERE CAST(\"$col\" AS TEXT) LIKE ?"
+                params.push(sql.text("%${req.buscar_val}%"))
+            }
+        } else {
+            // Obtener columnas reales para construir WHERE seguro con parámetros
+            let meta = sql.Db.run(.Auto, .Query, "PRAGMA table_info(\"$tabla\")", [], 0u64)?
+            let cond = ""
+            match move meta {
+                .Rows { rows } => {
+                    for rec in rows.items {
+                        if rec.vals.len() >= 2 {
+                            let c = escapar_ident(val_a_texto(rec.vals[1]))
+                            let pieza = if req.buscar_exacto {
+                                "CAST(\"$c\" AS TEXT) = ?"
+                            } else {
+                                "CAST(\"$c\" AS TEXT) LIKE ?"
+                            }
+                            if cond == "" {
+                                cond = pieza
+                            } else {
+                                cond = "$cond OR $pieza"
+                            }
+                            if req.buscar_exacto {
+                                params.push(sql.text(req.buscar_val))
+                            } else {
+                                params.push(sql.text("%${req.buscar_val}%"))
+                            }
+                        }
+                    }
+                }
+                .Exec { .. } => {}
+            }
+            if cond != "" {
+                where_sql = " WHERE ($cond)"
+            }
+        }
+    }
+
+    // 1. Conteo total en el servidor (se omite al cambiar de página si skip_count = true)
+    let total: i64 = -1
+    if !req.skip_count {
+        let count_sql = "SELECT COUNT(*) FROM \"$tabla\"$where_sql"
+        let count_out = sql.Db.run(.Auto, .Query, count_sql, params.view_of(), 0u64)?
+        total = 0
+        match move count_out {
+            .Rows { rows } => {
+                if rows.items.len() > 0 && rows.items[0].vals.len() > 0 {
+                    match rows.items[0].vals[0] {
+                        .Int(n) => total = n,
+                        _ => {}
+                    }
+                }
+            }
+            .Exec { .. } => {}
+        }
+    }
+
+    // 2. Ordenamiento seguro
+    let order_sql = " ORDER BY rowid ASC"
+    if req.orden_col != "" && (req.orden_dir == "asc" || req.orden_dir == "desc") {
+        let oc = escapar_ident(req.orden_col)
+        let dir = if req.orden_dir == "desc" { "DESC" } else { "ASC" }
+        order_sql = " ORDER BY \"$oc\" $dir"
+    }
+
+    // 3. LIMIT y OFFSET en el servidor
+    let pagina = if req.pagina < 1 { 1 } else { req.pagina }
+    let limit_sql = ""
+    if req.por_pagina > 0 {
+        let offset = (pagina - 1) * req.por_pagina
+        limit_sql = " LIMIT ${req.por_pagina} OFFSET $offset"
+    }
+
+    let data_sql = "SELECT rowid AS _rowid_, * FROM \"$tabla\"$where_sql$order_sql$limit_sql"
+    let data_out = sql.Db.run(.Auto, .Query, data_sql, params.view_of(), 0u64)?
+    match move data_out {
+        .Rows { rows } => {
+            let (cols, filas) = convertir_filas(rows)
+            FilasResp {
+                ok: true,
+                columnas: move cols,
+                filas: move filas,
+                total,
+                pagina,
+                por_pagina: req.por_pagina,
+            }
+        }
+        .Exec { .. } => {
+            FilasResp {
+                ok: true,
+                columnas: [],
+                filas: [],
+                total,
+                pagina,
+                por_pagina: req.por_pagina,
+            }
+        }
+    }
+}
+
+fn campo_a_sql_val(c: CampoVal) -> sql.Val {
+    if c.es_null || c.tipo == "NULL" {
+        return sql.null()
+    }
+    if c.valor == "" && c.vacio_es_texto {
+        return sql.text("")
+    }
+    texto_a_sql_val(c.valor, c.tipo)
+}
+
+fn insertar_fila_parametrizada(tabla_raw: str, campos: Vec<CampoVal>) -> i64 needs { sql.Db } fails { sql.Error } {
+    let tabla = escapar_ident(tabla_raw)
+    if campos.len() == 0 {
+        return sql.exec("INSERT INTO \"$tabla\" DEFAULT VALUES", [])?
+    }
+    let cols_sql = ""
+    let ph_sql = ""
+    let params: Vec<sql.Val> = []
+    for c in campos {
+        let cn = escapar_ident(c.columna)
+        if cols_sql == "" {
+            cols_sql = "\"$cn\""
+            ph_sql = "?"
+        } else {
+            cols_sql = "$cols_sql, \"$cn\""
+            ph_sql = "$ph_sql, ?"
+        }
+        params.push(campo_a_sql_val(c))
+    }
+    sql.exec("INSERT INTO \"$tabla\" ($cols_sql) VALUES ($ph_sql)", params.view_of())?
+}
+
+fn actualizar_fila_parametrizada(tabla_raw: str, rowid: i64, pk_col_raw: str, campos: Vec<CampoVal>) -> i64 needs { sql.Db } fails { sql.Error } {
+    let tabla = escapar_ident(tabla_raw)
+    let set_sql = ""
+    let params: Vec<sql.Val> = []
+    for c in campos {
+        let cn = escapar_ident(c.columna)
+        if set_sql == "" {
+            set_sql = "\"$cn\" = ?"
+        } else {
+            set_sql = "$set_sql, \"$cn\" = ?"
+        }
+        params.push(campo_a_sql_val(c))
+    }
+    params.push(sql.int(rowid))
+    let where_col = if pk_col_raw != "" {
+        let pk = escapar_ident(pk_col_raw)
+        "\"$pk\""
+    } else {
+        "rowid"
+    }
+    sql.exec("UPDATE \"$tabla\" SET $set_sql WHERE $where_col = ?", params.view_of())?
+}
+
+fn borrar_filas_parametrizado(tabla_raw: str, rowids: Vec<i64>) -> i64 needs { sql.Db } fails { sql.Error } {
+    let tabla = escapar_ident(tabla_raw)
+    let total: i64 = 0
+    for rid in rowids {
+        let n = sql.exec("DELETE FROM \"$tabla\" WHERE rowid = ?", [sql.int(rid)])?
+        total = total + n
+    }
+    total
+}
+
+// ============================================================
+// MANEJADORES HTTP
+// ============================================================
+
+fn servir_archivo(ruta: str, ct: str) -> http.Response needs { std.sys.Fs } {
+    try {
+        let contenido = std.sys.Fs.read_text("frontend/$ruta")?
+        return http.Response.text(200, move contenido).with_content_type(ct)
+    } catch {
+        _ => {}
+    }
+    try {
+        let contenido = std.sys.Fs.read_text(ruta)?
+        http.Response.text(200, move contenido).with_content_type(ct)
+    } catch {
+        _ => http.Response.text(404, "No se encontró el archivo $ruta")
+    }
+}
+
+fn contiene_separador(path: str) -> bool {
+    let bytes = std.bytes.of_str(path)
+    for b in bytes {
+        if b == 47u8 || b == 92u8 {
+            return true
+        }
+    }
+    false
+}
+
+fn asegurar_carpeta_dbs() needs { std.sys.Fs } {
+    try {
+        std.sys.Fs.make_dir_all("bases_de_datos")?
+    } catch {
+        _ => {}
+    }
+}
+
+fn resolver_ruta_db(raw: str) -> str needs { std.sys.Fs } {
+    asegurar_carpeta_dbs()
+    if contiene_separador(raw) {
+        raw.clone()
+    } else {
+        "bases_de_datos/$raw"
+    }
+}
+
+fn manejar_tablas(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<DbReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(400, "invalid_db", "La ruta debe terminar en .db, .sqlite o .sqlite3")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                let tablas = obtener_tablas_en_db()?
+                http.Response.json(200, TablasResp { ok: true, db_path: ruta, tablas: move tablas })
+            }
+        } catch {
+            e => http.Response.error_json(500, "db_error", describir_error_sql(e))
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn manejar_query(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<QueryReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(400, "invalid_db", "Ruta de base de datos no válida")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                if datos.mode != "script" {
+                    activar_fk()
+                }
+                let resp = ejecutar_en_db(datos.query, datos.mode)?
+                http.Response.json(200, resp)
+            }
+        } catch {
+            e => http.Response.error_json(400, "sql_error", describir_error_sql(e))
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn manejar_filas(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<FilasReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(400, "invalid_db", "Ruta de base de datos no válida")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                let resp = consultar_filas_paginadas(datos)?
+                http.Response.json(200, resp)
+            }
+        } catch {
+            e => http.Response.error_json(400, "sql_error", describir_error_sql(e))
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn manejar_insertar_fila(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<InsertarFilaReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(400, "invalid_db", "Ruta de base de datos no válida")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                activar_fk()
+                let _ = insertar_fila_parametrizada(datos.tabla, datos.campos)?
+                http.Response.json(201, OkMsg { ok: true, mensaje: "Fila guardada correctamente." })
+            }
+        } catch {
+            e => http.Response.error_json(400, "sql_error", describir_error_sql(e))
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn manejar_actualizar_fila(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<ActualizarFilaReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(400, "invalid_db", "Ruta de base de datos no válida")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                activar_fk()
+                let _ = actualizar_fila_parametrizada(datos.tabla, datos.rowid, datos.pk_col, datos.campos)?
+                http.Response.json(200, OkMsg { ok: true, mensaje: "Fila actualizada correctamente." })
+            }
+        } catch {
+            e => http.Response.error_json(400, "sql_error", describir_error_sql(e))
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn manejar_borrar_filas(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<BorrarFilasReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(400, "invalid_db", "Ruta de base de datos no válida")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                activar_fk()
+                let n = borrar_filas_parametrizado(datos.tabla, datos.rowids)?
+                http.Response.json(200, OkMsg { ok: true, mensaje: "Se eliminaron $n fila(s)." })
+            }
+        } catch {
+            e => http.Response.error_json(400, "sql_error", describir_error_sql(e))
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn leer_meta_studio_en_db() -> str needs { sql.Db } {
+    try {
+        let out = sql.Db.run(.Auto, .Query, "SELECT valor FROM \"_blood_studio_meta\" WHERE clave = 'estado' LIMIT 1", [], 0u64)?
+        match move out {
+            .Rows { rows } => {
+                if rows.items.len() > 0 && rows.items[0].vals.len() > 0 {
+                    return val_a_texto(rows.items[0].vals[0])
+                }
+            }
+            .Exec { .. } => {}
+        }
+    } catch {
+        _ => {}
+    }
+    ""
+}
+
+fn guardar_meta_studio_en_db(estado_json: str) needs { sql.Db } fails { sql.Error } {
+    sql.exec_script("CREATE TABLE IF NOT EXISTS \"_blood_studio_meta\" (clave TEXT PRIMARY KEY, valor TEXT);")?
+    let _ = sql.exec(
+        "INSERT OR REPLACE INTO \"_blood_studio_meta\" (clave, valor) VALUES ('estado', ?)",
+        [sql.text(estado_json)],
+    )?
+}
+
+fn manejar_studio_cargar(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<DbReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(400, "invalid_db", "Ruta de base de datos no válida")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        // 1. Primero buscar metadatos guardados dentro del propio archivo .db
+        let desde_db = ""
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                desde_db = leer_meta_studio_en_db()
+            }
+        } catch {
+            _ => {}
+        }
+        if desde_db != "" {
+            return http.Response.json(200, StudioCargarResp { ok: true, existe: true, estado_json: move desde_db })
+        }
+        // 2. Respaldo: leer archivo .studio.json antiguo si existe
+        let meta_path = "$ruta.studio.json"
+        try {
+            let txt = std.sys.Fs.read_text(meta_path)?
+            http.Response.json(200, StudioCargarResp { ok: true, existe: true, estado_json: move txt })
+        } catch {
+            _ => http.Response.json(200, StudioCargarResp { ok: true, existe: false, estado_json: "" })
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn manejar_studio_guardar(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<StudioGuardarReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(400, "invalid_db", "Ruta de base de datos no válida")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        let guardado_db = false
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                guardar_meta_studio_en_db(datos.estado_json)?
+                guardado_db = true
+            }
+        } catch {
+            _ => {}
+        }
+        // Mantener también el respaldo .studio.json
+        let meta_path = "$ruta.studio.json"
+        try {
+            std.sys.write_text(meta_path, datos.estado_json)?
+        } catch {
+            _ => {}
+        }
+        if guardado_db {
+            http.Response.json(200, OkMsg { ok: true, mensaje: "Configuración guardada dentro de la base de datos." })
+        } else {
+            http.Response.json(200, OkMsg { ok: true, mensaje: "Configuración guardada en disco." })
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn manejar_exportar_db(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<DbReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(403, "forbidden", "Solo se permite exportar archivos .db, .sqlite o .sqlite3")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                let _ = sql.sqlite.Sqlite.wal_checkpoint_mode(.Truncate)?
+            }
+        } catch {
+            _ => {}
+        }
+        try {
+            let bytes = std.sys.Fs.read(ruta)?
+            http.Response.bytes(200, move bytes).with_content_type("application/x-sqlite3")
+        } catch {
+            _ => http.Response.error_json(404, "not_found", "No se pudo leer el archivo .db")
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn manejar_exportar_super_db(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<ExportSuperDbReq>()?
+        let ts = std.perf.now_ns()
+        let tmp = "_tmp_export_${ts}.db"
+        try {
+            provide { sql.sqlite.Open(tmp, sql.sqlite.OpenOptions {}) } {
+                sql.exec_script(datos.script)?
+                try {
+                    let _ = sql.sqlite.Sqlite.wal_checkpoint_mode(.Truncate)?
+                } catch {
+                    _ => {}
+                }
+            }
+            let bytes = std.sys.Fs.read(tmp)?
+            borrar_si_existe(tmp)
+            borrar_si_existe("${tmp}-wal")
+            borrar_si_existe("${tmp}-shm")
+            http.Response.bytes(200, move bytes).with_content_type("application/x-sqlite3")
+        } catch {
+            e => {
+                borrar_si_existe(tmp)
+                borrar_si_existe("${tmp}-wal")
+                borrar_si_existe("${tmp}-shm")
+                http.Response.error_json(400, "export_error", "No se pudo construir el .db de la Super Tabla.")
+            }
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn manejar_importar_db(req: http.Request) -> http.Response needs { std.sys.Fs } {
+    let raw_name = match req.header("x-db-name") {
+        .Some(n) => n,
+        .None => "importada.db",
+    }
+    let nombre = limpiar_nombre_db(raw_name)
+    let raw_bytes = req.body_bytes()
+    if raw_bytes.len() == 0 {
+        return http.Response.error_json(400, "empty_file", "El archivo .db está vacío")
+    }
+    let buf: Vec<u8> = []
+    for b in raw_bytes {
+        buf.push(b)
+    }
+    asegurar_carpeta_dbs()
+    let destino = "bases_de_datos/$nombre"
+    borrar_si_existe("${destino}-wal")
+    borrar_si_existe("${destino}-shm")
+    try {
+        std.sys.Fs.write(destino, buf)?
+        http.Response.json(200, ImportResp { ok: true, db_path: destino })
+    } catch {
+        _ => http.Response.error_json(500, "write_error", "No se pudo guardar el archivo .db importado")
+    }
+}
+
+fn manejar_listar_dbs() -> http.Response needs { std.sys.Fs } {
+    asegurar_carpeta_dbs()
+    let dbs: Vec<str> = []
+    try {
+        let entries = std.sys.Fs.list("bases_de_datos")?
+        for ent in entries {
+            if es_ruta_db_valida(ent.name) {
+                dbs.push("bases_de_datos/${ent.name}")
+            }
+        }
+    } catch {
+        _ => {}
+    }
+    http.Response.json(200, DbsListResp { ok: true, carpeta: "bases_de_datos", dbs: move dbs })
+}
+
+// ============================================================
+// ENRUTADOR PRINCIPAL + LOGGING
+// ============================================================
+
+fn manejar_leer_blob(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<BlobReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(400, "invalid_db", "Ruta de base de datos no válida")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        let tabla = escapar_ident(datos.tabla)
+        let col = escapar_ident(datos.columna)
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                let out = sql.Db.run(.Auto, .Query, "SELECT \"$col\" FROM \"$tabla\" WHERE rowid = ?", [sql.int(datos.rowid)], 0u64)?
+                match move out {
+                    .Rows { rows } => {
+                        if rows.items.len() > 0 && rows.items[0].vals.len() > 0 {
+                            match rows.items[0].vals[0] {
+                                .Bytes(bs) => {
+                                    let copia: Vec<u8> = []
+                                    for b in bs {
+                                        copia.push(b)
+                                    }
+                                    return http.Response.bytes(200, move copia).with_content_type("application/octet-stream")
+                                }
+                                _ => {}
+                            }
+                        }
+                    }
+                    .Exec { .. } => {}
+                }
+                http.Response.error_json(404, "not_found", "No hay archivo BLOB en esta celda.")
+            }
+        } catch {
+            e => http.Response.error_json(400, "sql_error", describir_error_sql(e))
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn escalar_int(q: str) -> i64 needs { sql.Db } {
+    try {
+        let out = sql.Db.run(.Auto, .Query, q, [], 0u64)?
+        match move out {
+            .Rows { rows } => {
+                if rows.items.len() > 0 && rows.items[0].vals.len() > 0 {
+                    match rows.items[0].vals[0] {
+                        .Int(n) => return n,
+                        _ => {}
+                    }
+                }
+            }
+            .Exec { .. } => {}
+        }
+    } catch {
+        _ => {}
+    }
+    0
+}
+
+fn escalar_texto(q: str, fallback: str) -> str needs { sql.Db } {
+    try {
+        let out = sql.Db.run(.Auto, .Query, q, [], 0u64)?
+        match move out {
+            .Rows { rows } => {
+                if rows.items.len() > 0 && rows.items[0].vals.len() > 0 {
+                    return val_a_texto(rows.items[0].vals[0])
+                }
+            }
+            .Exec { .. } => {}
+        }
+    } catch {
+        _ => {}
+    }
+    fallback.clone()
+}
+
+fn manejar_db_info(req: http.Request) -> http.Response needs { std.sys.Fs, std.sys.Clock } {
+    try {
+        let datos = req.json<DbReq>()?
+        if !es_ruta_db_valida(datos.db_path) {
+            return http.Response.error_json(400, "invalid_db", "Ruta de base de datos no permitida.")
+        }
+        let ruta = resolver_ruta_db(datos.db_path)
+        try {
+            provide { sql.sqlite.Open(ruta, sql.sqlite.OpenOptions {}) } {
+                let page_count = escalar_int("PRAGMA page_count;")
+                let page_size = escalar_int("PRAGMA page_size;")
+                let tamano_bytes = page_count * page_size
+                let tablas = escalar_int("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != '_blood_studio_meta'")
+                let vistas = escalar_int("SELECT COUNT(*) FROM sqlite_master WHERE type = 'view'")
+                let triggers = escalar_int("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger'")
+                let indices = escalar_int("SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name NOT LIKE 'sqlite_autoindex_%'")
+                let journal_mode = escalar_texto("PRAGMA journal_mode;", "wal")
+                let integridad = escalar_texto("PRAGMA quick_check;", "ok")
+                let sqlite_version = escalar_texto("SELECT sqlite_version();", "3.x")
+                http.Response.json(200, DbInfoResp {
+                    ok: true,
+                    db_path: ruta,
+                    tamano_bytes,
+                    tablas,
+                    vistas,
+                    triggers,
+                    indices,
+                    journal_mode,
+                    integridad,
+                    sqlite_version,
+                })
+            }
+        } catch {
+            e => http.Response.error_json(400, "sql_error", describir_error_sql(e))
+        }
+    } catch {
+        _ => http.Response.error_json(400, "bad_request", "JSON inválido")
+    }
+}
+
+fn es_origen_local_seguro(origin: str, sec_site: str, host: str) -> bool {
+    if host != "" && host != "127.0.0.1:8090" && host != "localhost:8090" {
+        return false
+    }
+    if sec_site != "" && sec_site != "same-origin" && sec_site != "none" {
+        return false
+    }
+    if origin != "" && origin != "http://127.0.0.1:8090" && origin != "http://localhost:8090" {
+        return false
+    }
+    true
+}
+
+fn es_peticion_api_segura(req: http.Request) -> bool {
+    let origin = match req.header("origin") {
+        .Some(v) => v,
+        .None => "",
+    }
+    let sec_site = match req.header("sec-fetch-site") {
+        .Some(v) => v,
+        .None => "",
+    }
+    let host = match req.header("host") {
+        .Some(v) => v,
+        .None => "",
+    }
+    es_origen_local_seguro(origin, sec_site, host)
+}
+
+layer StudioApp: http.App needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(.Get, "/", 1)?
+        b.add(.Get, "/styles.css", 11)?
+        b.add(.Get, "/app.js", 12)?
+        b.add(.Post, "/api/tablas", 2)?
+        b.add(.Post, "/api/query", 3, http.RoutePolicy { max_body: .Some(50_000_000u64) })?
+        b.add(.Post, "/api/exportar-db", 4)?
+        b.add(.Post, "/api/importar-db", 5, http.RoutePolicy { max_body: .Some(50_000_000u64) })?
+        b.add(.Post, "/api/filas", 6)?
+        b.add(.Post, "/api/fila/insertar", 7, http.RoutePolicy { max_body: .Some(50_000_000u64) })?
+        b.add(.Post, "/api/fila/actualizar", 8, http.RoutePolicy { max_body: .Some(50_000_000u64) })?
+        b.add(.Post, "/api/fila/borrar", 9)?
+        b.add(.Post, "/api/studio/cargar", 10)?
+        b.add(.Post, "/api/studio/guardar", 13)?
+        b.add(.Post, "/api/exportar-super-db", 14, http.RoutePolicy { max_body: .Some(50_000_000u64) })?
+        b.add(.Post, "/api/blob", 15)?
+        b.add(.Post, "/api/db/info", 16)?
+        b.add(.Get, "/api/dbs", 17)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        let inicio = std.perf.now_ns()
+        let rid = req.route_id()
+        if rid != 1 && rid != 11 && rid != 12 && !es_peticion_api_segura(req) {
+            log_http(http.method_name(req.method()), "csrf_blocked", 403u16, inicio)
+            return http.Response.error_json(403, "forbidden_origin", "Petición bloqueada por seguridad local (CSRF).")
+        }
+        let resp = match rid {
+            1 => servir_archivo("index.html", "text/html; charset=utf-8"),
+            11 => servir_archivo("styles.css", "text/css; charset=utf-8"),
+            12 => servir_archivo("app.js", "application/javascript; charset=utf-8"),
+            2 => manejar_tablas(req),
+            3 => manejar_query(req),
+            4 => manejar_exportar_db(req),
+            5 => manejar_importar_db(req),
+            6 => manejar_filas(req),
+            7 => manejar_insertar_fila(req),
+            8 => manejar_actualizar_fila(req),
+            9 => manejar_borrar_filas(req),
+            10 => manejar_studio_cargar(req),
+            13 => manejar_studio_guardar(req),
+            14 => manejar_exportar_super_db(req),
+            15 => manejar_leer_blob(req),
+            16 => manejar_db_info(req),
+            17 => manejar_listar_dbs(),
+            _ => http.Response.text(404, "Ruta no encontrada"),
+        }
+        let ruta_txt = match rid {
+            1 => "/",
+            11 => "/styles.css",
+            12 => "/app.js",
+            2 => "/api/tablas",
+            3 => "/api/query",
+            4 => "/api/exportar-db",
+            5 => "/api/importar-db",
+            6 => "/api/filas",
+            7 => "/api/fila/insertar",
+            8 => "/api/fila/actualizar",
+            9 => "/api/fila/borrar",
+            10 => "/api/studio/cargar",
+            13 => "/api/studio/guardar",
+            14 => "/api/exportar-super-db",
+            15 => "/api/blob",
+            16 => "/api/db/info",
+            17 => "/api/dbs",
+            _ => "404",
+        }
+        let met = http.method_name(req.method())
+        log_http(met, ruta_txt, 200u16, inicio)
+        move resp
+    }
+}
+
+pub fn main() needs { std.sys.Fs, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Stdio } fails { std.sys.IoError, http.RouteConflict } {
+    std.sys.Stdio.write_out("====================================================\n")?
+    std.sys.Stdio.write_out("  Blood DB Studio Pro (Backend + SQLite en Blood)\n")?
+    std.sys.Stdio.write_out("  Abre en tu navegador: http://127.0.0.1:8090\n")?
+    std.sys.Stdio.write_out("  (Presiona Ctrl+C para detener)\n")?
+    std.sys.Stdio.write_out("====================================================\n")?
+    provide { StudioApp } {
+        http.serve(8090)?
+    }
+}
+
+// ============================================================
+// PRUEBAS AUTOMÁTICAS (SQL + PAGINACIÓN + CRUD + VALIDACIÓN)
+// ============================================================
+
+test "paginación real en servidor y CRUD parametrizado" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        activar_fk()
+        let _ = ejecutar_en_db("CREATE TABLE usuarios (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, edad INTEGER, cedula TEXT UNIQUE)", "script")?
+        let _ = insertar_fila_parametrizada("usuarios", [
+            CampoVal { columna: "nombre", tipo: "TEXT", valor: "Ana" },
+            CampoVal { columna: "edad", tipo: "INTEGER", valor: "28" },
+            CampoVal { columna: "cedula", tipo: "TEXT", valor: "V-111" },
+        ])?
+        let _ = insertar_fila_parametrizada("usuarios", [
+            CampoVal { columna: "nombre", tipo: "TEXT", valor: "Luis" },
+            CampoVal { columna: "edad", tipo: "INTEGER", valor: "35" },
+            CampoVal { columna: "cedula", tipo: "TEXT", valor: "V-222" },
+        ])?
+        let _ = insertar_fila_parametrizada("usuarios", [
+            CampoVal { columna: "nombre", tipo: "TEXT", valor: "María" },
+            CampoVal { columna: "edad", tipo: "INTEGER", valor: "22" },
+            CampoVal { columna: "cedula", tipo: "TEXT", valor: "V-333" },
+        ])?
+
+        let pag1 = consultar_filas_paginadas(FilasReq {
+            db_path: "mem.db",
+            tabla: "usuarios",
+            pagina: 1,
+            por_pagina: 2,
+            buscar_col: "__ALL__",
+            buscar_val: "",
+            buscar_exacto: false,
+            orden_col: "edad",
+            orden_dir: "asc",
+        })?
+        assert pag1.total == 3
+        assert pag1.filas.len() == 2
+        assert pag1.filas[0][2] == "María"
+
+        let buscado = consultar_filas_paginadas(FilasReq {
+            db_path: "mem.db",
+            tabla: "usuarios",
+            pagina: 1,
+            por_pagina: 10,
+            buscar_col: "cedula",
+            buscar_val: "V-222",
+            buscar_exacto: true,
+            orden_col: "",
+            orden_dir: "",
+        })?
+        assert buscado.total == 1
+        assert buscado.filas[0][2] == "Luis"
+
+        let _ = actualizar_fila_parametrizada("usuarios", 2, "id", [
+            CampoVal { columna: "nombre", tipo: "TEXT", valor: "Luis Editado" },
+        ])?
+        let _ = borrar_filas_parametrizado("usuarios", [1])?
+        let final_res = ejecutar_en_db("SELECT nombre FROM usuarios ORDER BY id", "query")?
+        assert final_res.filas.len() == 2
+        assert final_res.filas[0][0] == "Luis Editado"
+
+        guardar_meta_studio_en_db("{\"superTablas\":[{\"nombre\":\"Tienda\"}]}")?
+        assert leer_meta_studio_en_db() == "{\"superTablas\":[{\"nombre\":\"Tienda\"}]}"
+        let tablas_visibles = obtener_tablas_en_db()?
+        assert tablas_visibles.len() == 1
+    }
+}
+
+test "validación de rutas .db, anti-CSRF local y mensajes de error SQL" {
+    assert es_ruta_db_valida("mi_base.db")
+    assert es_ruta_db_valida("C:\\Users\\Nero\\datos.sqlite")
+    assert !es_ruta_db_valida("C:\\Windows\\win.ini")
+    assert !es_ruta_db_valida("secretos.txt")
+    assert es_origen_local_seguro("http://127.0.0.1:8090", "same-origin", "127.0.0.1:8090")
+    assert es_origen_local_seguro("", "", "127.0.0.1:8090")
+    assert !es_origen_local_seguro("https://sitio-externo.com", "cross-site", "127.0.0.1:8090")
+    assert !es_origen_local_seguro("", "", "evil-rebind.com:8090")
+    assert describir_error_sql(.UniqueViolation) == "Valor duplicado: viola una restricción UNIQUE o PRIMARY KEY."
+}

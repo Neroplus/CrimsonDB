@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blood DBMS</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- BARRA SUPERIOR -->
+  <div class="topbar">
+    <div class="brand"><img id="brand-icon" class="brand-icon" alt="Blood DBMS"><span>Blood</span> DBMS</div>
+    <div class="db-bar">
+      <input id="db-path" type="text" list="db-list" value="bases_de_datos/mi_base.db" placeholder="Elige o escribe una base de datos .db" onkeydown="if(event.key==='Enter')cargarTablas()">
+      <datalist id="db-list"></datalist>
+      <button id="btn-abrir-db" onclick="cargarTablas()" data-i18n="open_db">Abrir DB</button>
+      <button id="btn-importar-db" class="btn-ghost" onclick="iniciarImportarDb()" title="Elegir un archivo .db desde el Explorador de Windows" data-i18n="import_db" data-i18n-title="tip_import_db">Importar DB</button>
+      <input id="import-db-input" type="file" accept=".db,.sqlite,.sqlite3" style="display:none;" onchange="importarArchivoDb(this)">
+      <button id="btn-importar-sql" class="btn-ghost" onclick="document.getElementById('import-sql-input').click()" title="Ejecutar un respaldo .sql en esta base de datos" data-i18n="import_sql" data-i18n-title="tip_import_sql">Importar SQL</button>
+      <input id="import-sql-input" type="file" accept=".sql,.txt" style="display:none;" onchange="importarArchivoSql(this)">
+      <button id="btn-mantenimiento" class="btn-ghost" onclick="abrirModalMantenimiento()" title="Estadísticas, tamaño de archivo, VACUUM e integridad" data-i18n="maintenance" data-i18n-title="tip_maintenance">Mantenimiento</button>
+      <button id="btn-ajustes" class="btn-ghost" onclick="abrirModalAjustes()" title="Configuración, tema, idioma y créditos" data-i18n-title="tip_settings" style="padding:7px 9px;display:inline-flex;align-items:center;justify-content:center;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar">
+      <div class="side-head">
+        <span class="side-title" data-i18n="tables">Tablas</span>
+        <div style="display:flex;gap:4px;">
+          <button class="btn-ghost" style="padding:3px 7px;font-size:0.74rem;" onclick="crearSuperTablaPrompt()" title="Crear una Super Tabla para agrupar tablas" data-i18n="add_group" data-i18n-title="tip_add_group">+ Grupo</button>
+          <button style="padding:3px 7px;font-size:0.74rem;" onclick="abrirModalNuevaTabla('')" title="Crear una tabla nueva" data-i18n="add_table" data-i18n-title="tip_add_table">+ Tabla</button>
+        </div>
+      </div>
+      <div class="sidebar-filter-wrap">
+        <input id="sidebar-filter" class="sidebar-filter" type="text" placeholder="Filtrar tablas, vistas, triggers..." oninput="filtrarSidebar(this.value)">
+      </div>
+      <div id="table-list" class="table-list">
+        <div style="color:#64748b;font-size:0.84rem;">Cargando...</div>
+      </div>
+
+      <div class="schema-box">
+        <div class="side-title" data-i18n="sql_def">Definición SQL</div>
+        <div id="schema-code" class="schema-code">Selecciona una tabla para ver su estructura.</div>
+      </div>
+    </aside>
+
+    <!-- PANEL PRINCIPAL -->
+    <main class="main">
+      <div class="tabs">
+        <button class="tab" data-tab="super" onclick="irAPestana('super')" style="display:none;" data-i18n="tab_super">Resumen Super Tabla</button>
+        <button class="tab active" data-tab="examinar" onclick="irAPestana('examinar')" data-i18n="tab_browse">Examinar datos</button>
+        <button class="tab" data-tab="insertar" onclick="irAPestana('insertar')" data-i18n="tab_insert">Rellenar / Eliminar</button>
+        <button class="tab" data-tab="editar" onclick="irAPestana('editar')" data-i18n="tab_edit">Editar tabla</button>
+        <button class="tab" data-tab="diagrama" onclick="irAPestana('diagrama')" data-i18n="tab_er">Diagrama ER</button>
+        <button class="tab" data-tab="objetos" onclick="irAPestana('objetos')" data-i18n="tab_objects">Vistas / Triggers / Índices</button>
+        <button class="tab" data-tab="exportar" onclick="irAPestana('exportar')" data-i18n="tab_export">Exportar archivo</button>
+        <button class="tab" data-tab="sql" onclick="irAPestana('sql')" data-i18n="tab_sql">Consola SQL</button>
+      </div>
+
+      <div class="status-banner">
+        <span id="status-msg">Listo.</span>
+        <span id="db-active-label" style="font-family:monospace;font-size:0.8rem;"></span>
+      </div>
+
+      <div class="tab-content">
+        <!-- 0. RESUMEN DE SUPER TABLA -->
+        <div id="view-super" class="view">
+          <div class="card">
+            <div id="super-resumen-contenedor">
+              <div class="empty">Selecciona una Super Tabla en el panel izquierdo para ver sus estadísticas.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. EXAMINAR -->
+        <div id="view-examinar" class="view active">
+          <div class="card">
+            <div class="toolbar">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h2 id="examinar-titulo" style="margin:0;">Selecciona o crea una tabla</h2>
+                <span id="examinar-contador" style="font-size:0.84rem;color:#94a3b8;"></span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <label for="limite-filas" style="font-size:0.82rem;color:#94a3b8;" data-i18n="show_rows">Ver filas:</label>
+                <input id="limite-filas" type="number" min="0" value="10" placeholder="0 = todas" title="Filas por página (0 = todas en una página)" data-i18n-title="tip_limit_rows" onkeydown="if(event.key==='Enter') aplicarTamanoPagina()" style="width:90px;padding:6px 8px;">
+                <button class="btn-ghost" style="padding:6px 10px;font-size:0.82rem;" onclick="aplicarTamanoPagina()" data-i18n="save">Guardar</button>
+                <button class="btn-danger" id="btn-borrar-sel" onclick="borrarSeleccionadas()" style="display:none;">Borrar seleccionadas (0)</button>
+              </div>
+            </div>
+
+            <!-- Apartado de BÚSQUEDA ESPECÍFICA -->
+            <div class="search-bar">
+              <span class="pill-label" style="color:#93c5fd;" data-i18n="search_label">Buscar:</span>
+              <select id="buscar-col" onchange="onCambioBusqueda()">
+                <option value="__ALL__" data-i18n="any_column">En cualquier columna</option>
+              </select>
+              <input id="buscar-val" type="text" placeholder="Escribe el dato específico (ej. cédula, ID, nombre...)" oninput="onCambioBusquedaDebounced()" style="flex:1;min-width:210px;">
+              <label class="chk" title="Si está marcado, solo muestra filas donde el valor sea idéntico" data-i18n-title="tip_exact_only">
+                <input id="buscar-exacto" type="checkbox" checked onchange="onCambioBusqueda()"> <span data-i18n="exact_only">Solo exacto</span>
+              </label>
+              <button class="btn-ghost" onclick="limpiarBusqueda()" data-i18n="clear">Limpiar</button>
+            </div>
+
+            <div class="table-wrap" id="examinar-wrap">
+              <div class="empty">Aún no hay una tabla seleccionada. Haz clic en <strong>+ Crear tabla</strong> para crear tu primera tabla.</div>
+            </div>
+            <div class="pagination" id="examinar-paginacion" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- 2. INSERTAR / RELLENAR / ELIMINAR -->
+        <div id="view-insertar" class="view">
+          <div class="card">
+            <h2 id="insertar-titulo">Rellenar o eliminar datos en la tabla</h2>
+            <div id="insertar-contenedor">
+              <div class="empty">Primero selecciona una tabla a la izquierda o crea una nueva en <strong>+ Crear tabla</strong>.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. EDITAR TABLA SELECCIONADA -->
+        <div id="view-editar" class="view">
+          <div class="card">
+            <h2 id="editar-titulo">Editar estructura de la tabla</h2>
+            <div id="editar-contenedor">
+              <div class="empty">Selecciona una tabla en el panel izquierdo para editar sus columnas, agregar campos o renombrarla.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B. DIAGRAMA ER -->
+        <div id="view-diagrama" class="view">
+          <div class="card">
+            <div class="toolbar">
+              <div>
+                <h2 style="margin:0;" data-i18n="er_title">Diagrama Entidad-Relación (ER)</h2>
+                <span style="font-size:0.82rem;color:#94a3b8;" data-i18n="er_sub">Arrastra el encabezado para mover tablas, o arrastra desde una columna hasta otra para crear una llave foránea.</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="er-super-select" onchange="cambiarSuperDiagrama(this.value)" title="Elegir qué Super Tabla mostrar en este MER" data-i18n-title="tip_er_select"></select>
+                <button class="btn-ok" onclick="exportarDiagramaPng()" data-i18n="download_png">Descargar imagen (.png)</button>
+              </div>
+            </div>
+
+            <div class="er-canvas" id="er-canvas">
+              <div class="er-stage" id="er-stage">
+                <svg class="er-svg" id="er-svg"></svg>
+                <div id="er-nodes"></div>
+              </div>
+            </div>
+            <div id="er-relaciones-lista" style="margin-top:10px;font-size:0.84rem;color:#94a3b8;"></div>
+          </div>
+        </div>
+
+        <!-- 3C. VISTAS, TRIGGERS E ÍNDICES -->
+        <div id="view-objetos" class="view">
+          <div class="card">
+            <div class="toolbar">
+              <div>
+                <h2 style="margin:0;" data-i18n="obj_title">Objetos de la base de datos</h2>
+                <span style="font-size:0.82rem;color:var(--muted);" data-i18n="obj_sub">Administra Vistas (VIEW), Triggers e Índices visualmente como en pgAdmin y phpMyAdmin.</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn-ghost" onclick="abrirModalCrearVista()" data-i18n="new_view">+ Nueva Vista</button>
+                <button class="btn-ghost" onclick="abrirModalCrearTrigger()" data-i18n="new_trigger">+ Nuevo Trigger</button>
+                <button class="btn-ghost" onclick="abrirModalCrearIndice()" data-i18n="new_index">+ Nuevo Índice</button>
+              </div>
+            </div>
+            <div id="objetos-contenedor">
+              <div class="empty">Cargando objetos de la base de datos...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. EXPORTAR -->
+        <div id="view-exportar" class="view">
+          <div class="card">
+            <div class="toolbar">
+              <div>
+                <h2 id="exportar-titulo" style="margin:0;">Exportar datos</h2>
+                <p id="exportar-subtitulo" style="color:var(--muted);margin:4px 0 0 0;font-size:0.88rem;">
+                  Exporta la Super Tabla o tabla que tengas seleccionada en el panel izquierdo.
+                </p>
+              </div>
+            </div>
+            <div class="export-grid">
+              <div class="export-card">
+                <div>
+                  <div class="export-icon" style="background:rgba(225,29,72,0.16);color:#fb7185;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+                  </div>
+                  <h3 data-i18n="exp_db_t">Base de datos Blood / SQLite (.db)</h3>
+                  <p data-i18n="exp_db_d">Genera un archivo .db limpio con la estructura, llaves y datos seleccionados listo para importar o usar en otro proyecto.</p>
+                </div>
+                <button onclick="exportarSuperTabla('db')" data-i18n="exp_db_b">Descargar .db</button>
+              </div>
+              <div class="export-card">
+                <div>
+                  <div class="export-icon" style="background:rgba(34,197,94,0.16);color:#4ade80;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+                  </div>
+                  <h3 data-i18n="exp_xls_t">Excel (.xls)</h3>
+                  <p data-i18n="exp_xls_d">Exporta cada tabla en su propia hoja de Excel con encabezados en negrita y cada dato en su celda exacta (sin errores de comas).</p>
+                </div>
+                <button class="btn-ok" onclick="exportarSuperTabla('excel')" data-i18n="exp_xls_b">Descargar Excel (.xls)</button>
+              </div>
+              <div class="export-card">
+                <div>
+                  <div class="export-icon" style="background:rgba(20,184,166,0.16);color:#2dd4bf;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+                  </div>
+                  <h3 data-i18n="exp_csv_t">Valores separados por comas (.csv)</h3>
+                  <p data-i18n="exp_csv_d">Archivo .csv estándar UTF-8 compatible con Excel, Google Sheets, Python o reimportación. Si es Super Tabla, descarga un .csv por tabla.</p>
+                </div>
+                <button onclick="exportarSuperTabla('csv')" data-i18n="exp_csv_b">Descargar .csv</button>
+              </div>
+              <div class="export-card">
+                <div>
+                  <div class="export-icon" style="background:rgba(251,191,36,0.16);color:#fbbf24;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                  </div>
+                  <h3 data-i18n="exp_sql_t">Respaldo SQL (.sql)</h3>
+                  <p data-i18n="exp_sql_d">Incluye los comandos CREATE TABLE, llaves foráneas y todos los INSERT INTO de tu selección.</p>
+                </div>
+                <button onclick="exportarSuperTabla('sql')" data-i18n="exp_sql_b">Descargar .sql</button>
+              </div>
+              <div class="export-card">
+                <div>
+                  <div class="export-icon" style="background:rgba(59,130,246,0.16);color:#60a5fa;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>
+                  </div>
+                  <h3 data-i18n="exp_json_t">Datos JSON (.json)</h3>
+                  <p data-i18n="exp_json_d">Archivo JSON estructurado con los registros seleccionados, ideal para apps web, Astro o APIs.</p>
+                </div>
+                <button onclick="exportarSuperTabla('json')" data-i18n="exp_json_b">Descargar .json</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. CONSOLA SQL -->
+        <div id="view-sql" class="view">
+          <div class="card">
+            <div class="toolbar">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h2 style="margin:0;" data-i18n="sql_title">Consola SQL avanzada</h2>
+                <span id="sql-tiempo-badge" style="font-size:0.78rem;color:var(--muted);font-family:monospace;"></span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:0.8rem;color:var(--muted);">Ctrl + Enter</span>
+                <button class="btn-ghost" onclick="guardarConsultaFavorita()" title="Guardar esta consulta en favoritas" data-i18n="sql_save" data-i18n-title="tip_sql_save">★ Guardar</button>
+                <button class="btn-ghost" onclick="explicarSqlManual()" title="Analiza si la consulta usa índices (EXPLAIN QUERY PLAN)" data-i18n-title="tip_explain">Explain</button>
+                <button onclick="ejecutarSqlManual()" data-i18n="sql_run">Ejecutar SQL</button>
+              </div>
+            </div>
+            <textarea id="sql-editor" style="width:100%;height:125px;font-family:'Cascadia Code',Consolas,monospace;" spellcheck="false" placeholder="Escribe cualquier comando SQL (SELECT, JOIN, CREATE VIEW, CREATE TRIGGER...)"></textarea>
+            <div id="sql-meta-panels" class="sql-meta-grid">
+              <div class="sql-meta-box">
+                <div class="sql-meta-head">
+                  <span data-i18n="sql_history">Historial reciente</span>
+                  <button class="mini-btn" onclick="limpiarHistorialSql()" title="Limpiar historial" data-i18n="clear" data-i18n-title="tip_clear_hist">Limpiar</button>
+                </div>
+                <div id="sql-historial-lista" class="sql-chip-list"></div>
+              </div>
+              <div class="sql-meta-box">
+                <div class="sql-meta-head">
+                  <span data-i18n="sql_favs">Consultas favoritas</span>
+                </div>
+                <div id="sql-favoritas-lista" class="sql-chip-list"></div>
+              </div>
+            </div>
+            <div class="table-wrap" id="sql-results-wrap" style="margin-top:12px;">
+              <div class="empty" data-i18n="sql_empty">Los resultados de tu consulta aparecerán aquí.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL PROPIO DE LA PÁGINA -->
+  <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this)cerrarModal()">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modal-titulo">Ventana</h3>
+        <button class="mini-btn" onclick="cerrarModal()" title="Cerrar" data-i18n-title="close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- MENÚ CONTEXTUAL (CLIC DERECHO ESTILO DBEAVER) -->
+  <div id="ctx-menu" class="ctx-menu" role="menu"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

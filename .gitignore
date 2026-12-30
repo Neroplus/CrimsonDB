@@ -1,0 +1,23 @@
+# Bases de datos locales y archivos de configuración del usuario
+bases_de_datos/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.studio.json
+
+# Compilados, instaladores y binarios generados localmente
+releases/
+*.exe
+*.res
+*.obj
+*.pdb
+*.ilk
+
+# Temporales del sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+_tmp_export_*
