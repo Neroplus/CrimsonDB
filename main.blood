@@ -1257,7 +1257,7 @@ test "paginación real en servidor y CRUD parametrizado" {
 
 test "validación de rutas .db, anti-CSRF local y mensajes de error SQL" {
     assert es_ruta_db_valida("mi_base.db")
-    assert es_ruta_db_valida("C:\\Users\\Nero\\datos.sqlite")
+    assert es_ruta_db_valida("C:\\Users\\demo\\datos.sqlite")
     assert !es_ruta_db_valida("C:\\Windows\\win.ini")
     assert !es_ruta_db_valida("secretos.txt")
     assert es_origen_local_seguro("http://127.0.0.1:8090", "same-origin", "127.0.0.1:8090")
