@@ -34,7 +34,7 @@ No necesitas instalar Blood, SQLite ni dependencias externas para usar **Crimson
 
 > **Nota:** El lanzador nativo abre la interfaz en modo ventana de aplicación usando **Microsoft Edge** (preinstalado en Windows 10/11) o **Google Chrome**. Si ninguno está instalado, la abre automáticamente en tu navegador predeterminado junto a un aviso para detener el servidor cuando termines.
 >
-> **¿Dónde se guardan tus bases de datos?** Por defecto en la carpeta `bases_de_datos/` junto a la aplicación (se crea automáticamente al iniciar; si la carpeta de instalación es de solo lectura, se usa `Documentos\CrimsonDB\bases_de_datos`). También puedes abrir cualquier `.db` por ruta completa o importarlo con **Importar DB**.
+> **¿Dónde se guardan tus bases de datos?** Por defecto en la carpeta `Crimson_DB/` junto a la aplicación (se crea automáticamente al iniciar; si la carpeta de instalación es de solo lectura, se usa `Documentos\CrimsonDB\Crimson_DB`). También puedes abrir cualquier `.db` por ruta completa o importarlo con **Importar DB**.
 
 ---
 
@@ -98,7 +98,7 @@ No necesitas instalar Blood, SQLite ni dependencias externas para usar **Crimson
 │   ├── launcher.c          # Lanzador nativo Win32 en C (~230 KB)
 │   ├── launcher.rc         # Recurso del ícono incrustado
 │   └── installer_lite.nsi  # Script NSIS para el instalador (~2.5 MB)
-├── bases_de_datos/         # (Ignorado en Git) Bases de datos locales .db
+├── Crimson_DB/         # (Ignorado en Git) Bases de datos locales .db
 └── releases/               # (Ignorado en Git) Instalador .exe y carpeta portable
 ```
 
@@ -113,7 +113,7 @@ Requiere [Blood](https://blood-lang.org/) (`0.0.26` o superior; incluye `bsqlite
 blood check
 blood test
 
-# Iniciar el servidor local en http://127.0.0.1:8090 (crea bases_de_datos/ automáticamente)
+# Iniciar el servidor local en http://127.0.0.1:8090 (crea Crimson_DB/ automáticamente)
 blood run
 ```
 

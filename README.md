@@ -34,7 +34,7 @@ You do **not** need to install Blood, SQLite, or any external dependencies to us
 
 > **Note:** The native launcher opens the UI in a clean app window using **Microsoft Edge** (preinstalled on Windows 10/11) or **Google Chrome**. If neither is installed, it automatically opens in your default browser along with a small prompt to stop the server when you finish.
 >
-> **Where are databases stored?** By default inside the `bases_de_datos/` folder next to the app (created automatically on first launch; if installed in a read-only directory, it uses `Documents\CrimsonDB\bases_de_datos`). You can also open any `.db` by full path or import it via **Import DB**.
+> **Where are databases stored?** By default inside the `Crimson_DB/` folder next to the app (created automatically on first launch; if installed in a read-only directory, it uses `Documents\CrimsonDB\Crimson_DB`). You can also open any `.db` by full path or import it via **Import DB**.
 
 ---
 
@@ -98,7 +98,7 @@ You do **not** need to install Blood, SQLite, or any external dependencies to us
 │   ├── launcher.c          # Native Win32 C launcher (~230 KB)
 │   ├── launcher.rc         # Embedded icon resource
 │   └── installer_lite.nsi  # NSIS script for the Windows installer (~2.5 MB)
-├── bases_de_datos/         # (Gitignored) Local .db databases
+├── Crimson_DB/         # (Gitignored) Local .db databases
 └── releases/               # (Gitignored) Built installer & portable package
 ```
 
@@ -113,7 +113,7 @@ Requires [Blood](https://blood-lang.org/) (`0.0.26` or later, includes `bsqlite`
 blood check
 blood test
 
-# Start the local server at http://127.0.0.1:8090 (creates bases_de_datos/ automatically)
+# Start the local server at http://127.0.0.1:8090 (creates Crimson_DB/ automatically)
 blood run
 ```
 

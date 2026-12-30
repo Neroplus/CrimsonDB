@@ -1,5 +1,5 @@
 # Bases de datos locales y archivos de configuración del usuario
-bases_de_datos/
+Crimson_DB/
 *.db
 *.db-wal
 *.db-shm

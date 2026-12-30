@@ -120,7 +120,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, PWSTR lpCmdLine, int nCmdS
     }
 
     wchar_t dbDir[MAX_PATH];
-    swprintf(dbDir, MAX_PATH, L"%ls\\bases_de_datos", runDir);
+    swprintf(dbDir, MAX_PATH, L"%ls\\Crimson_DB", runDir);
     CreateDirectoryW(dbDir, NULL);
 
     // Crear Job Object para asegurar que blood_db_studio.exe muera siempre al cerrar el lanzador

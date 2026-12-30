@@ -623,7 +623,7 @@ fn contiene_separador(path: str) -> bool {
 
 fn asegurar_carpeta_dbs() needs { std.sys.Fs } {
     try {
-        std.sys.Fs.make_dir_all("bases_de_datos")?
+        std.sys.Fs.make_dir_all("Crimson_DB")?
     } catch {
         _ => {}
     }
@@ -634,7 +634,7 @@ fn resolver_ruta_db(raw: str) -> str needs { std.sys.Fs } {
     if contiene_separador(raw) {
         raw.clone()
     } else {
-        "bases_de_datos/$raw"
+        "Crimson_DB/$raw"
     }
 }
 
@@ -926,7 +926,7 @@ fn manejar_importar_db(req: http.Request) -> http.Response needs { std.sys.Fs } 
         buf.push(b)
     }
     asegurar_carpeta_dbs()
-    let destino = "bases_de_datos/$nombre"
+    let destino = "Crimson_DB/$nombre"
     borrar_si_existe("${destino}-wal")
     borrar_si_existe("${destino}-shm")
     try {
@@ -941,16 +941,16 @@ fn manejar_listar_dbs() -> http.Response needs { std.sys.Fs } {
     asegurar_carpeta_dbs()
     let dbs: Vec<str> = []
     try {
-        let entries = std.sys.Fs.list("bases_de_datos")?
+        let entries = std.sys.Fs.list("Crimson_DB")?
         for ent in entries {
             if es_ruta_db_valida(ent.name) {
-                dbs.push("bases_de_datos/${ent.name}")
+                dbs.push("Crimson_DB/${ent.name}")
             }
         }
     } catch {
         _ => {}
     }
-    http.Response.json(200, DbsListResp { ok: true, carpeta: "bases_de_datos", dbs: move dbs })
+    http.Response.json(200, DbsListResp { ok: true, carpeta: "Crimson_DB", dbs: move dbs })
 }
 
 // ============================================================

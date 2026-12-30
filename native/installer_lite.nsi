@@ -35,7 +35,7 @@ Section "CrimsonDB" SecMain
   File "..\frontend\app.js"
   File "..\assets\crimsondb.ico"
 
-  CreateDirectory "$INSTDIR\bases_de_datos"
+  CreateDirectory "$INSTDIR\Crimson_DB"
 
   WriteRegStr HKCU "Software\CrimsonDB" "Install_Dir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrimsonDB" "DisplayName" "CrimsonDB"
