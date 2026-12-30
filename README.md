@@ -43,7 +43,7 @@ You do **not** need to install Blood or any external dependencies to use **Blood
 - **Super Tables (Groups)**: group related tables by module with a dedicated statistics summary (row counts, share bars, columns, keys, triggers, and indexes) and isolated ER Diagrams & exports.
 - **Browse Data**: real server-side pagination (`LIMIT` / `OFFSET`) for tables with tens of thousands of rows, exact/partial search, column sorting, double-click inline editing, explicit `NULL` checkboxes, smart row duplication (respects `UNIQUE`), and copy row as SQL `INSERT` or `JSON`.
 - **Insert & Delete**:
-  - **Live searchable Foreign Key combobox** (queries up to 25 matching parent records from the server as you type — scales effortlessly to 30,000+ row parent tables).
+  - **Live searchable Foreign Key combobox** (queries up to 25 matching parent records from the server as you type — scales to large parent tables with no row limit).
   - Binary **`BLOB`** support (upload, inline image/PDF preview, and download).
   - Bulk **CSV** import (auto-detects `,` or `;`), transactional test-data generator, and fast bulk delete by creation order or SQL condition.
 - **Table Structure Editor**: 2-step visual table builder, full column editor (`INTEGER`, `TEXT`, `REAL`, `BLOB`, `NULL`, `PK`, `Auto-ID`, `UNIQUE`, `NOT NULL`) preserving existing data & FKs, and 1-click index creation.
@@ -127,7 +127,7 @@ Distributed under the **MIT** License. See [LICENSE](LICENSE) for details.
 
 ## Author's Notes
 
-This program was built with the goal of making database management simpler, originally conceived as a personal project. It covers essential database workflows, meets high standards of quality and speed, and offers a friendly, approachable interface.
+This program was built with the goal of making database management simpler, originally conceived as a personal project. It was also created so anyone can run and manage a database **without installing SQLite servers or other heavy software**—just open it and run it, since the database engine (`bsqlite`) is already built in. We took the time to adopt and adapt to the new **`bsqlite`** technology by giving it a clean, friendly graphical interface that meets high standards of quality and speed.
 
 ---
 

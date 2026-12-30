@@ -43,7 +43,7 @@ No necesitas instalar Blood ni dependencias externas para usar **Blood DBMS**. D
 - **Super Tablas (grupos)**: organiza tablas relacionadas por módulo con vista de resumen estadístico (filas, proporción, columnas, llaves, triggers e índices) y aislamiento en el Diagrama ER y exportación.
 - **Examinar datos**: paginación real en servidor (`LIMIT` / `OFFSET`) para tablas de decenas de miles de filas, búsqueda exacta o parcial, ordenamiento por columna, edición en línea con doble clic, casilla explícita `NULL`, duplicación inteligente (respeta `UNIQUE`) y copia de filas como `INSERT` SQL o `JSON`.
 - **Rellenar y eliminar**:
-  - **Combobox buscable en vivo para Llaves Foráneas** (consulta hasta 25 coincidencias en el servidor mientras escribes; escala a tablas padre de 30,000+ registros).
+  - **Combobox buscable en vivo para Llaves Foráneas** (consulta hasta 25 coincidencias en el servidor mientras escribes; escala a tablas padre de cualquier tamaño sin límite de filas).
   - Soporte binario **`BLOB`** (subida, previsualización de imágenes/PDF y descarga).
   - Importación masiva desde **CSV** (detección automática de `,` o `;`), generador automático de datos de prueba en transacciones y borrado masivo por orden de creación o condición.
 - **Editor de estructura**: creación de tablas en 2 pasos, modificación completa de columnas (`INTEGER`, `TEXT`, `REAL`, `BLOB`, `NULL`, `PK`, `Auto-ID`, `UNIQUE`, `NOT NULL`) preservando datos y FKs, y creación de índices en 1 clic.
@@ -127,7 +127,7 @@ Distribuido bajo la licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) par
 
 ## Notas del Autor
 
-Se realizó este programa con la intención de facilitar el manejo de las bases de datos, pensado originalmente como un proyecto personal. Cubre las necesidades esenciales, cumple con estándares de calidad y velocidad, y ofrece una interfaz amigable.
+Se realizó este programa con la intención de facilitar el manejo de las bases de datos, pensado originalmente como un proyecto personal. También fue creado con la finalidad de que puedas correr una base de datos **sin necesidad de instalar servidores de SQLite ni otros programas pesados**: simplemente lo abres y lo ejecutas, ya que el motor viene integrado. Nos tomamos el tiempo de adaptarnos a las nuevas tecnologías de **`bsqlite`** dándole una interfaz gráfica amigable que cubre las necesidades esenciales y cumple con estándares de calidad y velocidad.
 
 ---
 
