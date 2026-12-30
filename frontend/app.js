@@ -770,7 +770,12 @@ const dbInput = document.getElementById("db-path");
         cargarConteosYObjetosSidebar();
         poblarAsistenteFkCrear();
         poblarVinculadorER();
-        setStatus(`Conectado a ${data.db_path} (${tablasActuales.length} tabla(s)).`, "ok");
+        setStatus(
+          idiomaActual === "en"
+            ? `Connected to ${data.db_path} (${tablasActuales.length} table(s)).`
+            : `Conectado a ${data.db_path} (${tablasActuales.length} tabla(s)).`,
+          "ok"
+        );
 
         if (seleccionarNombre && tablasActuales.find(t => t.nombre === seleccionarNombre)) {
           await seleccionarTabla(seleccionarNombre);
@@ -1291,7 +1296,7 @@ const dbInput = document.getElementById("db-path");
         // Actualizar selector de columnas de Búsqueda
         const selBuscar = document.getElementById("buscar-col");
         const prevBuscar = selBuscar.value;
-        selBuscar.innerHTML = `<option value="__ALL__">En cualquier columna</option>` +
+        selBuscar.innerHTML = `<option value="__ALL__">${tr("En cualquier columna", "In any column")}</option>` +
           columnasTablaActual.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
         if ([...selBuscar.options].some(o => o.value === prevBuscar)) selBuscar.value = prevBuscar;
 
@@ -5194,6 +5199,13 @@ ${hojasXml}
       });
     }
 
+    const _urlParams = new URLSearchParams(window.location.search);
+    if (_urlParams.get("lang") === "en" || _urlParams.get("lang") === "es") {
+      idiomaActual = _urlParams.get("lang");
+    }
+    if (_urlParams.get("db")) {
+      dbInput.value = _urlParams.get("db");
+    }
     const _fav = document.querySelector('link[rel="icon"]');
     const _bIcon = document.getElementById("brand-icon");
     if (_fav && _bIcon) _bIcon.src = _fav.href;

@@ -111,3 +111,7 @@ Los entregables listos para distribuir en **GitHub Releases** quedarán en la ca
 ## Créditos
 
 Creado por **Nero** · **Blood DBMS v1.0**
+
+## Notas del Autor
+Se realizo este programa con la intención de facilitar el manejo de las base de datos, pensado en que fuera un proyecto personal. Rellena las necesidades básicas, cumple con
+estándares de calidad y velocidad, además de poseer una interfaz bastante amigable.
