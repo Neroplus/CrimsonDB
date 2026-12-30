@@ -1,161 +1,134 @@
 # Blood DBMS
 
 <p align="center">
-  <img src="assets/icon.png" alt="Ícono de Blood DBMS" width="96" />
+  <img src="assets/icon.png" alt="Blood DBMS icon" width="96" />
 </p>
 
 <p align="center">
-  <strong>Gestor visual de bases de datos SQLite rápido, ligero y nativo, construido con el lenguaje Blood (<code>bsqlite</code>) y un lanzador Win32 en C.</strong><br />
-  <sub><em>Fast, lightweight, native visual SQLite database manager built with the Blood language and a ~230 KB Win32 C launcher (~2.5 MB Windows installer).</em></sub>
+  <strong>Fast, lightweight, native visual SQLite database manager built with the Blood programming language (<code>bsqlite</code>) and a ~230 KB Win32 C launcher.</strong><br />
+  <sub><a href="README.es.md">Leer documentación en Español</a></sub>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v1.0.0-2563eb?style=flat-square" alt="Versión v1.0.0" />
-  <img src="https://img.shields.io/badge/engine-Blood%200.0.26%20%2B%20bsqlite-e11d48?style=flat-square" alt="Motor Blood 0.0.26 y bsqlite" />
-  <img src="https://img.shields.io/badge/platform-Windows%20x64-0f172a?style=flat-square" alt="Plataforma Windows x64" />
-  <img src="https://img.shields.io/badge/installer-~2.5%20MB-16a34a?style=flat-square" alt="Tamaño del instalador 2.5 MB" />
-  <img src="https://img.shields.io/badge/license-MIT-64748b?style=flat-square" alt="Licencia MIT" />
+  <img src="https://img.shields.io/badge/version-v1.0.0-2563eb?style=flat-square" alt="Version v1.0.0" />
+  <img src="https://img.shields.io/badge/engine-Blood%200.0.26%20%2B%20bsqlite-e11d48?style=flat-square" alt="Engine Blood 0.0.26 and bsqlite" />
+  <img src="https://img.shields.io/badge/platform-Windows%20x64-0f172a?style=flat-square" alt="Platform Windows x64" />
+  <img src="https://img.shields.io/badge/installer-~2.5%20MB-16a34a?style=flat-square" alt="Installer size 2.5 MB" />
+  <img src="https://img.shields.io/badge/license-MIT-64748b?style=flat-square" alt="MIT License" />
 </p>
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="Captura de pantalla de Blood DBMS mostrando el panel lateral con Super Tablas, la tabla de clientes, paginación y definición SQL en tema oscuro" width="100%" />
+  <img src="assets/screenshot.png" alt="Blood DBMS screenshot showing the sidebar with Super Tables, customers table, server-side pagination, and SQL definition in dark mode" width="100%" />
 </p>
 
 ---
 
-## Descarga rápida (Windows x64)
+## Quick Download (Windows x64)
 
-No necesitas instalar Blood ni dependencias externas para usar **Blood DBMS**. Descarga la última versión desde [**GitHub Releases**](https://github.com/Neroplus/Blood-DBMS/releases/latest):
+You do **not** need to install Blood or any external dependencies to use **Blood DBMS**. Download the latest release from [**GitHub Releases**](https://github.com/Neroplus/Blood-DBMS/releases/latest):
 
-| Formato | Archivo | Peso | Recomendado para |
+| Format | File | Size | Best for |
 | :--- | :--- | :---: | :--- |
-| **Instalador de Windows** | `Blood_DBMS_Setup_1.0.0.exe` | ~2.5 MB | Uso diario: crea accesos directos en el Escritorio y Menú Inicio, y abre en < 1 segundo. |
-| **Versión Portable** | `Blood_DBMS_Portable_1.0.0.zip` | ~3.2 MB | Llevar en USB o ejecutar sin instalar nada (descomprime y abre `Blood DBMS.exe`). |
+| **Windows Installer** | `Blood_DBMS_Setup_1.0.0.exe` | ~2.5 MB | Daily use: creates Desktop & Start Menu shortcuts and launches in < 1 second. |
+| **Portable Version** | `Blood_DBMS_Portable_1.0.0.zip` | ~3.2 MB | USB drive or zero-install usage (unzip and open `Blood DBMS.exe`). |
 
-> **Nota:** El lanzador nativo abre la interfaz en modo ventana de aplicación usando **Microsoft Edge** (preinstalado en Windows 10/11) o **Google Chrome**. Si ninguno está instalado, la abre automáticamente en tu navegador predeterminado junto a un aviso para detener el servidor cuando termines.
+> **Note:** The native launcher opens the UI in a clean app window using **Microsoft Edge** (preinstalled on Windows 10/11) or **Google Chrome**. If neither is installed, it automatically opens in your default browser along with a small prompt to stop the server when you finish.
 >
-> **¿Dónde se guardan tus bases de datos?** Por defecto en la carpeta `bases_de_datos/` junto a la aplicación (se crea automáticamente al iniciar; si la carpeta de instalación es de solo lectura, se usa `Documentos\Blood DB Studio\bases_de_datos`). También puedes abrir cualquier `.db` por ruta completa o importarlo con **Importar DB**.
+> **Where are databases stored?** By default inside the `bases_de_datos/` folder next to the app (created automatically on first launch; if installed in a read-only directory, it uses `Documents\Blood DB Studio\bases_de_datos`). You can also open any `.db` by full path or import it via **Import DB**.
 
 ---
 
-## Características principales
+## Key Features
 
-- **Super Tablas (grupos)**: organiza tablas relacionadas por módulo con vista de resumen estadístico (filas, proporción, columnas, llaves, triggers e índices) y aislamiento en el Diagrama ER y exportación.
-- **Examinar datos**: paginación real en servidor (`LIMIT` / `OFFSET`) para tablas de decenas de miles de filas, búsqueda exacta o parcial, ordenamiento por columna, edición en línea con doble clic, casilla explícita `NULL`, duplicación inteligente (respeta `UNIQUE`) y copia de filas como `INSERT` SQL o `JSON`.
-- **Rellenar y eliminar**:
-  - **Combobox buscable en vivo para Llaves Foráneas** (consulta hasta 25 coincidencias en el servidor mientras escribes; escala a tablas padre de 30,000+ registros).
-  - Soporte binario **`BLOB`** (subida, previsualización de imágenes/PDF y descarga).
-  - Importación masiva desde **CSV** (detección automática de `,` o `;`), generador automático de datos de prueba en transacciones y borrado masivo por orden de creación o condición.
-- **Editor de estructura**: creación de tablas en 2 pasos, modificación completa de columnas (`INTEGER`, `TEXT`, `REAL`, `BLOB`, `NULL`, `PK`, `Auto-ID`, `UNIQUE`, `NOT NULL`) preservando datos y FKs, y creación de índices en 1 clic.
-- **Diagrama ER interactivo**: arrastra tarjetas, crea llaves foráneas arrastrando de columna a columna, ajusta cardinalidades visualmente y exporta a **PNG (2x)** con leyenda de llaves y relaciones.
-- **Objetos BD y árbol estilo DBeaver**: gestión y edición transaccional de **Vistas (`VIEW`)**, **Triggers** e **Índices**, filtro lateral de objetos, barras proporcionales de filas y menú contextual con clic derecho.
-- **Consola SQL avanzada**: medición de tiempo en `ms`, historial reciente, consultas favoritas y analizador **`Explain`** (`EXPLAIN QUERY PLAN`).
-- **Mantenimiento y portabilidad**: estadísticas de disco, `VACUUM`, `PRAGMA foreign_key_check`, `PRAGMA integrity_check` y exportación en **`.db`**, **Excel multi-hoja (`.xls`)**, **`.csv`**, **`.sql`** y **`.json`**.
-- **Personalización**: tema **Claro / Oscuro** e interfaz bilingüe (**Español / English**) desde el menú de configuración (⚙).
+- **Super Tables (Groups)**: group related tables by module with a dedicated statistics summary (row counts, share bars, columns, keys, triggers, and indexes) and isolated ER Diagrams & exports.
+- **Browse Data**: real server-side pagination (`LIMIT` / `OFFSET`) for tables with tens of thousands of rows, exact/partial search, column sorting, double-click inline editing, explicit `NULL` checkboxes, smart row duplication (respects `UNIQUE`), and copy row as SQL `INSERT` or `JSON`.
+- **Insert & Delete**:
+  - **Live searchable Foreign Key combobox** (queries up to 25 matching parent records from the server as you type — scales effortlessly to 30,000+ row parent tables).
+  - Binary **`BLOB`** support (upload, inline image/PDF preview, and download).
+  - Bulk **CSV** import (auto-detects `,` or `;`), transactional test-data generator, and fast bulk delete by creation order or SQL condition.
+- **Table Structure Editor**: 2-step visual table builder, full column editor (`INTEGER`, `TEXT`, `REAL`, `BLOB`, `NULL`, `PK`, `Auto-ID`, `UNIQUE`, `NOT NULL`) preserving existing data & FKs, and 1-click index creation.
+- **Interactive ER Diagram**: drag table cards, wire foreign keys by dragging from column to column, edit cardinality labels visually, and export crisp **2x PNG** diagrams with a full key & relationship legend.
+- **Database Objects & DBeaver-style Sidebar**: visual transactional manager/editor for **Views (`VIEW`)**, **Triggers**, and **Indexes**, sidebar object filter, proportional row-count bars, and right-click context menu.
+- **Advanced SQL Console**: execution time in `ms`, recent history, favorite queries, and **`Explain`** (`EXPLAIN QUERY PLAN`) index analyzer.
+- **Maintenance & Export**: disk usage stats, `VACUUM`, `PRAGMA foreign_key_check`, `PRAGMA integrity_check`, and export to **`.db`**, **multi-sheet Excel (`.xls`)**, **`.csv`**, **`.sql`**, and **`.json`**.
+- **Customization**: **Light / Dark** themes and bilingual UI (**English / Español**) inside Settings (⚙).
 
 ---
 
-## Atajos de teclado
+## Keyboard Shortcuts
 
-| Atajo | Acción |
+| Shortcut | Action |
 | :--- | :--- |
-| `F2` | Renombrar la tabla seleccionada |
-| `F4` | Abrir el editor de estructura de la tabla seleccionada |
-| `F5` | Refrescar tablas y estadísticas |
-| `Ctrl + Enter` | Ejecutar consulta en la Consola SQL |
-| `Ctrl + Shift + Enter` | Abrir el Diagrama ER |
-| `Doble clic` en una celda | Editar la fila en línea |
-| `Clic derecho` en una tabla | Abrir menú contextual (Ver datos, Generar SQL, Duplicar, Exportar, etc.) |
+| `F2` | Rename the selected table |
+| `F4` | Open the structure editor for the selected table |
+| `F5` | Refresh tables and statistics |
+| `Ctrl + Enter` | Run query in the SQL Console |
+| `Ctrl + Shift + Enter` | Open the ER Diagram |
+| `Double-click` on a cell | Edit the row inline |
+| `Right-click` on a table | Open context menu (Browse data, Generate SQL, Duplicate, Export, etc.) |
 
 ---
 
-## Arquitectura y seguridad local
+## Architecture & Local Security
 
-- **Consultas parametrizadas (`sql.Val`)**: todas las operaciones CRUD usan parámetros vinculados para evitar inyección SQL.
-- **Blindaje anti-CSRF local**: las rutas `/api/*` validan `Host`, `Origin` y `Sec-Fetch-Site` para aceptar únicamente peticiones locales desde `127.0.0.1:8090` / `localhost:8090`.
-- **Metadatos portables dentro del `.db`**: las Super Tablas, posiciones del Diagrama ER y estilos de cardinalidad se guardan en una tabla auxiliar `_blood_studio_meta` dentro del propio archivo `.db` (oculta en la interfaz de Blood DBMS; prevalece sobre el respaldo legado `.studio.json`, así que solo necesitas copiar el `.db` para llevarte todo a otra PC).
-- **Gestión limpia del proceso**: el lanzador nativo Win32 (`native/launcher.c`) ejecuta `blood_db_studio.exe` sin ventana de consola dentro de un *Win32 Job Object*, cerrando el servidor automáticamente cuando cierras la ventana de la app.
+- **Parameterized queries (`sql.Val`)**: all CRUD operations use bound parameters to prevent SQL injection.
+- **Local anti-CSRF protection**: all `/api/*` endpoints validate `Host`, `Origin`, and `Sec-Fetch-Site` so only local requests from `127.0.0.1:8090` / `localhost:8090` are accepted.
+- **Portable metadata inside `.db`**: Super Tables, ER Diagram positions, and cardinality styles are stored in an internal `_blood_studio_meta` table inside the `.db` file itself (hidden in the Blood DBMS UI; takes precedence over the legacy `.studio.json` fallback, so moving a `.db` to another PC preserves everything).
+- **Clean process lifecycle**: the native Win32 C launcher (`native/launcher.c`) runs `blood_db_studio.exe` with no console window inside a *Win32 Job Object*, automatically stopping the server when you close the app window.
 
 ---
 
-## Estructura del proyecto
+## Project Structure
 
 ```text
 .
-├── main.blood              # Servidor HTTP + motor SQLite (bsqlite) + tests unitarios
-├── package.blood           # Manifiesto del paquete Blood
-├── package.lock            # Lockfile de dependencias Blood
-├── LICENSE                 # Licencia MIT
+├── main.blood              # HTTP server + SQLite engine (bsqlite) + unit tests
+├── package.blood           # Blood package manifest
+├── package.lock            # Blood dependency lockfile
+├── LICENSE                 # MIT License
 ├── frontend/
-│   ├── index.html          # Estructura de la interfaz
-│   ├── styles.css          # Estilos (Tema Oscuro / Claro)
-│   └── app.js              # Lógica del cliente, Diagrama ER e i18n (ES/EN)
+│   ├── index.html          # UI markup
+│   ├── styles.css          # Dark / Light theme styles
+│   └── app.js              # Client logic, ER Diagram, and i18n (EN/ES)
 ├── assets/
-│   ├── icon.png            # Ícono oficial de Blood DBMS
-│   ├── blood_db_studio.ico # Ícono multi-resolución para Windows
-│   └── screenshot.png      # Captura de la interfaz
+│   ├── icon.png            # Official Blood DBMS icon
+│   ├── blood_db_studio.ico # Multi-resolution Windows icon
+│   └── screenshot.png      # Interface screenshot
 ├── native/
-│   ├── launcher.c          # Lanzador nativo Win32 en C (~230 KB)
-│   ├── launcher.rc         # Recurso del ícono incrustado
-│   └── installer_lite.nsi  # Script NSIS para el instalador (~2.5 MB)
-├── bases_de_datos/         # (Ignorado en Git) Bases de datos locales .db
-└── releases/               # (Ignorado en Git) Instalador .exe y carpeta portable
+│   ├── launcher.c          # Native Win32 C launcher (~230 KB)
+│   ├── launcher.rc         # Embedded icon resource
+│   └── installer_lite.nsi  # NSIS script for the Windows installer (~2.5 MB)
+├── bases_de_datos/         # (Gitignored) Local .db databases
+└── releases/               # (Gitignored) Built installer & portable package
 ```
 
 ---
 
-## Compilar desde el código fuente
+## Running in Development
 
-### Requisitos
-- [Blood](https://blood-lang.org/) (`0.0.26` o superior, incluye `bsqlite` sin requerir instalar SQLite aparte)
-- LLVM / Clang (target MSVC) + Visual Studio Build Tools *(en Windows, para compilar el lanzador en C)*
-- *(Opcional, para generar el instalador)* [NSIS](https://nsis.sourceforge.io/) (`makensis.exe`)
+Requires [Blood](https://blood-lang.org/) (`0.0.26` or later, includes `bsqlite` with no separate SQLite installation required):
 
-### Ejecutar en desarrollo
 ```powershell
-# Verificar tipos, permisos y pruebas automáticas
+# Type-check and run unit tests
 blood check
 blood test
 
-# Iniciar el servidor local en http://127.0.0.1:8090 (crea bases_de_datos/ automáticamente)
+# Start the local server at http://127.0.0.1:8090 (creates bases_de_datos/ automatically)
 blood run
 ```
-Luego abre `http://127.0.0.1:8090` en tu navegador. *(El backend en Blood puede ejecutarse en desarrollo en cualquier plataforma soportada por Blood; el lanzador nativo y el instalador son específicos de Windows x64).*
 
-### Compilar la versión de escritorio (Windows)
-Ejecuta estos comandos desde la raíz del repositorio (`blood_db_studio.main` corresponde al módulo definido en `package.blood`):
-
-```powershell
-# 1. Preparar la carpeta portable y compilar el backend en Blood
-New-Item -ItemType Directory -Force -Path "releases\Blood_DBMS_Portable\bases_de_datos" | Out-Null
-blood build blood_db_studio.main -o "releases\Blood_DBMS_Portable\blood_db_studio.exe"
-Copy-Item "frontend\index.html","frontend\styles.css","frontend\app.js","assets\blood_db_studio.ico" "releases\Blood_DBMS_Portable\" -Force
-
-# 2. Compilar el recurso de ícono y el lanzador nativo Win32 en C
-Push-Location native
-llvm-rc /fo launcher.res launcher.rc
-clang -O2 -DUNICODE -D_UNICODE launcher.c launcher.res -o "..\releases\Blood_DBMS_Portable\Blood DBMS.exe" -lws2_32 -lshell32 -luser32 "-Wl,/SUBSYSTEM:WINDOWS,/ENTRY:wWinMainCRTStartup"
-Remove-Item launcher.res -Force
-
-# 3. (Opcional) Generar el instalador de Windows (~2.5 MB)
-makensis installer_lite.nsi
-Pop-Location
-```
-
-Los entregables listos para distribuir quedarán en `releases/`:
-- `releases/Blood_DBMS_Setup_1.0.0.exe` (Instalador de Windows)
-- `releases/Blood_DBMS_Portable/` (Versión portable)
+Then open `http://127.0.0.1:8090` in your browser.
 
 ---
 
-## Licencia
+## License
 
-Distribuido bajo la licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+Distributed under the **MIT** License. See [LICENSE](LICENSE) for details.
 
-## Notas del Autor
+## Author's Notes
 
-Se realizó este programa con la intención de facilitar el manejo de las bases de datos, pensado originalmente como un proyecto personal. Cubre las necesidades esenciales, cumple con estándares de calidad y velocidad, y ofrece una interfaz amigable.
+This program was built with the goal of making database management simpler, originally conceived as a personal project. It covers essential database workflows, meets high standards of quality and speed, and offers a friendly, approachable interface.
 
 ---
 
-Creado por **Nero** · **Blood DBMS v1.0**
+Created by **Nero** · **Blood DBMS v1.0**
