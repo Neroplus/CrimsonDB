@@ -8,6 +8,8 @@
   <strong>Gestor visual de bases de datos SQLite rápido, ligero y nativo, construido con el lenguaje Blood (<code>bsqlite</code>) y un lanzador Win32 en C (~2.5 MB).</strong>
 </p>
 
+![Blood DBMS Interface](assets/screenshot.png)
+
 ---
 
 ## Características principales
