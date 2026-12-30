@@ -1,6 +1,6 @@
 Package {
-    name: "blood_db_studio"
-    entry: "blood_db_studio.main"
+    name: "crimsondb"
+    entry: "crimsondb.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "sql", source: .Blood, caps: [.Clock] }

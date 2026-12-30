@@ -1,4 +1,4 @@
-namespace blood_db_studio
+namespace crimsondb
 
 @derive(std.Json)
 struct DbReq {
