@@ -6,6 +6,7 @@
 #include <shellapi.h>
 #include <shlobj.h>
 #include <stdio.h>
+#include <string.h>
 #include <wchar.h>
 
 #pragma comment(lib, "ws2_32.lib")
@@ -180,11 +181,34 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, PWSTR lpCmdLine, int nCmdS
     if (find_edge(browserExe, MAX_PATH)) {
         wchar_t tempDir[MAX_PATH];
         GetTempPathW(MAX_PATH, tempDir);
-        wchar_t cmdLine[1024];
+
+        // Preparar perfil limpio y marcar First Run como completado para evitar el modal FRE de Edge en modo --app
+        wchar_t profDir[MAX_PATH], defDir[MAX_PATH], firstRunFile[MAX_PATH], prefsFile[MAX_PATH];
+        swprintf(profDir, MAX_PATH, L"%lsCrimsonDB_AppProfile", tempDir);
+        CreateDirectoryW(profDir, NULL);
+        swprintf(defDir, MAX_PATH, L"%ls\\Default", profDir);
+        CreateDirectoryW(defDir, NULL);
+        swprintf(firstRunFile, MAX_PATH, L"%ls\\First Run", profDir);
+        if (!file_exists(firstRunFile)) {
+            HANDLE hf = CreateFileW(firstRunFile, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+            if (hf != INVALID_HANDLE_VALUE) CloseHandle(hf);
+        }
+        swprintf(prefsFile, MAX_PATH, L"%ls\\Preferences", defDir);
+        if (!file_exists(prefsFile)) {
+            HANDLE hp = CreateFileW(prefsFile, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+            if (hp != INVALID_HANDLE_VALUE) {
+                const char* prefsJson = "{\"browser\":{\"has_seen_welcome_page\":true,\"check_default_browser\":false},\"first_run_tabs\":[],\"edge\":{\"fre\":{\"has_completed\":true}}}";
+                DWORD written = 0;
+                WriteFile(hp, prefsJson, (DWORD)strlen(prefsJson), &written, NULL);
+                CloseHandle(hp);
+            }
+        }
+
+        wchar_t cmdLine[1536];
         swprintf(
-            cmdLine, 1024,
-            L"\"%ls\" --app=http://127.0.0.1:%d --user-data-dir=\"%lsCrimsonDB_AppProfile\" --window-size=1320,860 --no-first-run --disable-extensions",
-            browserExe, PORT, tempDir
+            cmdLine, 1536,
+            L"\"%ls\" --app=http://127.0.0.1:%d --user-data-dir=\"%ls\" --window-size=1320,860 --no-first-run --no-default-browser-check --disable-fre --disable-sync --disable-extensions --disable-features=msEdgeFirstRunExperience,msEdgeFreModal,msEdgeOnRamp,msEdgeAccountConsistency",
+            browserExe, PORT, profDir
         );
 
         STARTUPINFOW bsi;
